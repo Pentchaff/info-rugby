@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T21:36:29.369Z",
+  "updatedAt": "2026-12-06T02:43:02.352Z",
   "lastFullAt": "2026-12-05T21:36:29.369Z",
   "season": {
     "start": "2026-08-01T00:00:00.000Z",
@@ -54,9 +54,9 @@
   },
   "errors": [],
   "lastRun": {
-    "mode": "full",
-    "at": "2026-12-05T21:36:29.369Z",
-    "durationSec": 68
+    "mode": "light",
+    "at": "2026-12-06T02:43:02.352Z",
+    "durationSec": 2
   },
   "doneDays": {
     "top14": [
