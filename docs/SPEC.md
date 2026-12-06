@@ -59,6 +59,7 @@ Issu de la session de grilling du 5 novembre 2026. Le vocabulaire (mots en **gra
 | Matchs, horaires, Scores finaux, Feuilles de match, Classements, effectifs, logos | API non officielle ESPN (`site.api.espn.com/apis/site/v2/sports/rugby/{leagueId}/…`), sans clé (ADR 0002) | Accès derrière un **adaptateur** interchangeable. Pas de repli payant (0 €). |
 | Diffuseur d'un Match | Gemini avec Google Search grounding, appelé depuis le navigateur avec la Clé personnelle | Voir §6 |
 | Résumés | Flux RSS YouTube des **Chaînes officielles** et oEmbed YouTube | Voir §7. Sans clé, l'API YouTube Data n'est pas utilisée. |
+| Classement mondial des sélections | API publique World Rugby (`api.wr-rrc.worldrugby.org/rugby/v1/rankings/mru`), sans clé | Lue à chaque collecte complète ; l'ancien fichier est gardé en cas d'échec |
 | Parcours d'un Joueur | Wikidata (clubs et sélections avec dates de début et de fin) | Sans clé |
 
 ### À vérifier en tout premier (spike)

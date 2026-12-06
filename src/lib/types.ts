@@ -135,3 +135,10 @@ export interface CompetitionConfig {
   /** Classements séparés (ex. hémisphères Nord et Sud), équipes désignées par leur nom ESPN. */
   groups?: { name: string; teams: string[] }[];
 }
+
+/** Classement mondial World Rugby (data/rankings.json). */
+export interface WorldRanking {
+  fetchedAt: string;
+  effective: string | null; // date de publication (AAAA-MM-JJ)
+  entries: { pos: number; prevPos: number | null; pts: number; prevPts: number | null; name: string; abbr: string | null }[];
+}

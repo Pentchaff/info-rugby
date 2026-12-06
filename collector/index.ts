@@ -7,7 +7,8 @@ import { chooseCandidate, lookupClubLogo, lookupParcours, normName } from './wik
 import { fetchFeed, isEmbeddable, resolveChannelId, titleMatches, type FeedVideo } from './youtube.ts';
 import { exists, pool } from './http.ts';
 import { playingTime } from './minutes.ts';
-import type { CompetitionConfig, Match, Meta, Player, StandingGroup, Team } from '../src/lib/types.ts';
+import { fetchWorldRanking } from './worldrugby.ts';
+import type { CompetitionConfig, Match, Meta, Player, StandingGroup, Team, WorldRanking } from '../src/lib/types.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const DATA = join(ROOT, 'data');
@@ -469,6 +470,19 @@ async function collectStandings(leagues: Map<string, string>) {
   }
 }
 
+// ---------- Classement mondial World Rugby ----------
+
+let worldRanking: WorldRanking | null = null;
+
+async function collectWorldRanking() {
+  try {
+    worldRanking = { fetchedAt: now.toISOString(), ...(await fetchWorldRanking()) };
+    log(`classement World Rugby : ${worldRanking.entries.length} équipes (${worldRanking.effective ?? 'date inconnue'})`);
+  } catch (e) {
+    fail('classement World Rugby', e); // l'ancien fichier est conservé
+  }
+}
+
 // ---------- Résumés ----------
 
 function aliasesFor(teamId: string): string[] {
@@ -542,6 +556,7 @@ async function main() {
   if (mode === 'full') {
     await collectEvents(leagues, 'full');
     await collectStandings(leagues);
+    await collectWorldRanking();
     await collectLogos();
   } else {
     await collectEvents(leagues, 'light');
@@ -567,6 +582,7 @@ async function main() {
   writeJson('teams.json', teams);
   writeJson('players.json', players);
   writeJson('standings.json', standings);
+  if (worldRanking) writeJson('rankings.json', worldRanking);
   writeJson('meta.json', meta);
   log(`terminé : ${matches.length} matchs, ${Object.keys(teams).length} équipes, ${Object.keys(players).length} joueurs, ${errors.length} erreurs, ${meta.lastRun.durationSec}s`);
   if (out) appendFileSync(out, 'ran=true\n');

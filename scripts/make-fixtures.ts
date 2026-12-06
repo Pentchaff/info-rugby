@@ -50,4 +50,6 @@ w('teams.json', teams);
 w('players.json', players);
 w('standings.json', standings);
 w('meta.json', meta);
+// Classement World Rugby fictif (points inventés).
+w('rankings.json', { fetchedAt: new Date(now).toISOString(), effective: '2026-12-01', entries: ['South Africa', 'Ireland', 'New Zealand', 'France', 'England', 'Argentina', 'Australia', 'Scotland', 'Italy', 'Fiji', 'Wales', 'Georgia'].map((name, i) => ({ pos: i + 1, prevPos: i + 1, pts: 92 - i * 2.5, prevPts: 92 - i * 2.5, name, abbr: null })) });
 console.log('fixtures écrites dans', out);

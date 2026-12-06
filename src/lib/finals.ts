@@ -1,6 +1,6 @@
 // Tableau final : la Phase finale telle qu'elle serait si la saison régulière s'arrêtait aujourd'hui.
 import { competitionBySlug } from './data';
-import type { StandingGroup } from './types';
+import type { Match, StandingGroup } from './types';
 
 export type BracketNode =
   | { kind: 'team'; teamId: string; seed: number }
@@ -99,4 +99,61 @@ export function layout(final: Extract<BracketNode, { kind: 'match' }>): { matche
   };
   const root = visit(final);
   return { matches: out, cols: root.col + 1, rows: next };
+}
+
+// ---------- Nations Championship : Phase finale Nord contre Sud ----------
+
+export interface CrossFinal {
+  rank: number; // place commune dans chaque hémisphère
+  match: Match;
+}
+
+/**
+ * Matchs de la Phase finale « Nord contre Sud » : le dernier match de chaque équipe, à condition
+ * que ces derniers matchs opposent exactement les équipes classées au même rang dans chaque groupe
+ * (1er contre 1er, 2e contre 2e…). Sinon (affiches pas encore connues), rien.
+ */
+export function crossFinals(slug: string, groups: StandingGroup[], all: Match[]): CrossFinal[] {
+  if ((competitionBySlug.get(slug)?.groups?.length ?? 0) !== 2 || groups.length !== 2) return [];
+  const [a, b] = groups;
+  if (!a.rows.length || a.rows.length !== b.rows.length) return [];
+  const own = all.filter((m) => m.competition === slug && m.status !== 'canceled' && m.status !== 'postponed');
+  const last = new Map<string, Match>();
+  for (const m of own) for (const id of [m.home.teamId, m.away.teamId]) if (!last.has(id) || last.get(id)!.date <= m.date) last.set(id, m);
+  const out: CrossFinal[] = [];
+  for (let i = 0; i < a.rows.length; i++) {
+    const x = a.rows[i].teamId;
+    const y = b.rows[i].teamId;
+    const m = last.get(x);
+    if (!m || m !== last.get(y) || ![m.home.teamId, m.away.teamId].includes(y)) return [];
+    out.push({ rank: i + 1, match: m });
+  }
+  return out;
+}
+
+/** Vainqueur d'un match terminé (null si nul ou pas terminé). */
+export function winnerOf(m: Match): string | null {
+  if (m.status !== 'final' || m.home.score === null || m.away.score === null || m.home.score === m.away.score) return null;
+  return m.home.score > m.away.score ? m.home.teamId : m.away.teamId;
+}
+
+/**
+ * Classement final, Nord et Sud confondus, une fois toute la Phase finale jouée : le vainqueur du
+ * match entre les n-ièmes prend la place 2n-1, le perdant la place 2n. En cas de match nul,
+ * l'équipe la mieux classée en saison régulière (points, puis différence) passe devant.
+ */
+export function crossFinalRanking(finals: CrossFinal[], groups: StandingGroup[]): { place: number; teamId: string; match: Match; draw: boolean }[] {
+  if (!finals.length || finals.some((f) => f.match.status !== 'final')) return [];
+  const row = new Map(groups.flatMap((g) => g.rows).map((r) => [r.teamId, r]));
+  return finals.flatMap((f) => {
+    const w = winnerOf(f.match);
+    const ids = [f.match.home.teamId, f.match.away.teamId];
+    const [first, second] = w
+      ? [w, ids.find((id) => id !== w)!]
+      : [...ids].sort((p, q) => (row.get(q)?.points ?? 0) - (row.get(p)?.points ?? 0) || (row.get(q)?.diff ?? 0) - (row.get(p)?.diff ?? 0));
+    return [
+      { place: 2 * f.rank - 1, teamId: first, match: f.match, draw: !w },
+      { place: 2 * f.rank, teamId: second, match: f.match, draw: !w },
+    ];
+  });
 }
