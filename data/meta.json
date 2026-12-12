@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-12T15:43:59.296Z",
-  "lastFullAt": "2026-12-12T15:41:36.295Z",
+  "updatedAt": "2026-12-12T15:44:31.795Z",
+  "lastFullAt": "2026-12-12T15:44:31.795Z",
   "season": {
     "start": "2026-08-01T00:00:00.000Z",
     "end": "2027-07-31T23:59:00.000Z",
@@ -52,11 +52,13 @@
     "@CanalplusSport": "UC8ggH3zU61XO0nMskSQwZdA",
     "@LNRofficiel": "UCbFKMZb7vDQ4wl6UIqq4DNw"
   },
-  "errors": [],
+  "errors": [
+    "classement World Rugby: api.wr-rrc.worldrugby.org : fetch failed (ENOTFOUND) ; cmsapi.pulselive.com : HTTP 502 https://cmsapi.pulselive.com/rugby/rankings/mru?language=en&client=pulse"
+  ],
   "lastRun": {
-    "mode": "light",
-    "at": "2026-12-12T15:43:59.296Z",
-    "durationSec": 1
+    "mode": "full",
+    "at": "2026-12-12T15:44:31.795Z",
+    "durationSec": 26
   },
   "doneDays": {
     "top14": [
