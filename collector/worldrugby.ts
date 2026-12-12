@@ -2,10 +2,31 @@
 import { fetchJson } from './http.ts';
 import type { WorldRanking } from '../src/lib/types.ts';
 
-const URL = 'https://api.wr-rrc.worldrugby.org/rugby/v1/rankings/mru';
+// Deux adresses du même service (même format) : on prend la première qui répond.
+const URLS = [
+  'https://api.wr-rrc.worldrugby.org/rugby/v1/rankings/mru?language=en',
+  'https://cmsapi.pulselive.com/rugby/rankings/mru?language=en&client=pulse',
+];
+
+/** Message lisible, avec la cause réseau (DNS, TLS, refus…) que fetch cache dans « cause ». */
+const why = (e: unknown) => {
+  const c = (e as any)?.cause;
+  return `${e instanceof Error ? e.message : String(e)}${c ? ` (${c.code ?? c.message ?? c})` : ''}`;
+};
 
 export async function fetchWorldRanking(): Promise<Omit<WorldRanking, 'fetchedAt'>> {
-  const j = await fetchJson<any>(URL);
+  const errs: string[] = [];
+  for (const url of URLS) {
+    try {
+      return parse(await fetchJson<any>(url, { headers: { Accept: 'application/json', Origin: 'https://www.world.rugby', Referer: 'https://www.world.rugby/' } }));
+    } catch (e) {
+      errs.push(`${new URL(url).host} : ${why(e)}`);
+    }
+  }
+  throw new Error(errs.join(' ; '));
+}
+
+function parse(j: any): Omit<WorldRanking, 'fetchedAt'> {
   const entries = (Array.isArray(j?.entries) ? j.entries : [])
     .map((e: any) => ({
       pos: Number(e?.pos),
