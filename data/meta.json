@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T15:41:36.295Z",
+  "updatedAt": "2026-12-12T15:43:59.296Z",
   "lastFullAt": "2026-12-12T15:41:36.295Z",
   "season": {
     "start": "2026-08-01T00:00:00.000Z",
@@ -52,13 +52,11 @@
     "@CanalplusSport": "UC8ggH3zU61XO0nMskSQwZdA",
     "@LNRofficiel": "UCbFKMZb7vDQ4wl6UIqq4DNw"
   },
-  "errors": [
-    "classement World Rugby: fetch failed"
-  ],
+  "errors": [],
   "lastRun": {
-    "mode": "full",
-    "at": "2026-12-12T15:41:36.295Z",
-    "durationSec": 31
+    "mode": "light",
+    "at": "2026-12-12T15:43:59.296Z",
+    "durationSec": 1
   },
   "doneDays": {
     "top14": [
