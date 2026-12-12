@@ -102,6 +102,13 @@ const NATIONS_FR: Record<string, string> = {
   singapore: 'Singapour', 'chinese taipei': 'Taïwan', china: 'Chine', kazakhstan: 'Kazakhstan', uzbekistan: 'Ouzbékistan',
   'united arab emirates': 'Émirats arabes unis', 'trinidad tobago': 'Trinité-et-Tobago', jamaica: 'Jamaïque',
   'american samoa': 'Samoa américaines', niue: 'Niue', tahiti: 'Tahiti', 'new caledonia': 'Nouvelle-Calédonie',
+  'cayman islands': 'Îles Caïmans', algeria: 'Algérie', barbados: 'Barbade', bermuda: 'Bermudes', thailand: 'Thaïlande',
+  botswana: 'Botswana', guyana: 'Guyana', nigeria: 'Nigeria', venezuela: 'Venezuela', peru: 'Pérou', andorra: 'Andorre',
+  ghana: 'Ghana', 'st vincent and the grenadines': 'Saint-Vincent-et-les-Grenadines', turkey: 'Turquie', india: 'Inde',
+  'burkina faso': 'Burkina Faso', guam: 'Guam', lesotho: 'Lesotho', iran: 'Iran', 'costa rica': 'Costa Rica',
+  'st lucia': 'Sainte-Lucie', bahamas: 'Bahamas', qatar: 'Qatar', eswatini: 'Eswatini', rwanda: 'Rwanda', mauritius: 'Maurice',
+  pakistan: 'Pakistan', nepal: 'Népal', laos: 'Laos', cameroon: 'Cameroun', 'niue island': 'Niue', burundi: 'Burundi',
+  'solomon islands': 'Îles Salomon', indonesia: 'Indonésie', monaco: 'Monaco', greece: 'Grèce', vanuatu: 'Vanuatu',
 };
 
 const rankingRaw = read<WorldRanking | null>(DATA, 'rankings.json', null);
