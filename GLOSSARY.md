@@ -40,6 +40,14 @@ _Avoid_: Playoffs, phases éliminatoires
 Le tableau de la Phase finale tel qu'il serait si la saison régulière s'arrêtait aujourd'hui, rempli d'après les places actuelles au classement ; une projection, pas un pronostic.
 _Avoid_: Arbre, bracket, tableau de progression
 
+**Classement final**:
+Pour le Nations Championship, le classement de 1 à 12, Nord et Sud confondus, une fois la Phase finale jouée : le vainqueur du match entre les n-ièmes de chaque hémisphère prend la place 2n-1, le perdant la place 2n.
+_Avoid_: Classement général
+
+**Classement mondial**:
+Le classement officiel World Rugby des sélections masculines, publié chaque semaine.
+_Avoid_: Ranking, classement IRB
+
 ### Où regarder
 
 **Diffuseur**:

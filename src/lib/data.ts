@@ -1,7 +1,7 @@
 // Chargement des données au moment du build (pages pré-générées).
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import type { CompetitionConfig, Match, Meta, Player, StandingGroup, Team } from './types';
+import type { CompetitionConfig, Match, Meta, Player, StandingGroup, Team, WorldRanking } from './types';
 
 const ROOT = process.cwd();
 const DATA = resolve(ROOT, process.env.DATA_DIR ?? 'data');
@@ -84,6 +84,40 @@ for (const c of competitions) {
   if (rest.length) split.push({ name: 'Autres équipes', rows: rest });
   standings[c.slug] = split.filter((g) => g.rows.length);
 }
+
+// ---------- Classement mondial World Rugby ----------
+
+// Noms français des sélections absentes de config/teams.json (clé : nom World Rugby normalisé).
+const NATIONS_FR: Record<string, string> = {
+  germany: 'Allemagne', belgium: 'Belgique', netherlands: 'Pays-Bas', switzerland: 'Suisse', poland: 'Pologne',
+  czechia: 'Tchéquie', 'czech republic': 'Tchéquie', russia: 'Russie', ukraine: 'Ukraine', lithuania: 'Lituanie',
+  sweden: 'Suède', malta: 'Malte', croatia: 'Croatie', moldova: 'Moldavie', latvia: 'Lettonie', luxembourg: 'Luxembourg',
+  hungary: 'Hongrie', israel: 'Israël', austria: 'Autriche', denmark: 'Danemark', norway: 'Norvège', finland: 'Finlande',
+  serbia: 'Serbie', slovenia: 'Slovénie', bulgaria: 'Bulgarie', 'bosnia herzegovina': 'Bosnie-Herzégovine',
+  'hong kong china': 'Hong Kong', 'hong kong': 'Hong Kong', korea: 'Corée du Sud', 'south korea': 'Corée du Sud',
+  kenya: 'Kenya', zimbabwe: 'Zimbabwe', uganda: 'Ouganda', tunisia: 'Tunisie', morocco: 'Maroc', senegal: 'Sénégal',
+  'cote d ivoire': "Côte d'Ivoire", 'ivory coast': "Côte d'Ivoire", madagascar: 'Madagascar', zambia: 'Zambie',
+  brazil: 'Brésil', paraguay: 'Paraguay', colombia: 'Colombie', mexico: 'Mexique', 'cook islands': 'Îles Cook',
+  'papua new guinea': 'Papouasie-Nouvelle-Guinée', 'sri lanka': 'Sri Lanka', philippines: 'Philippines', malaysia: 'Malaisie',
+  singapore: 'Singapour', 'chinese taipei': 'Taïwan', china: 'Chine', kazakhstan: 'Kazakhstan', uzbekistan: 'Ouzbékistan',
+  'united arab emirates': 'Émirats arabes unis', 'trinidad tobago': 'Trinité-et-Tobago', jamaica: 'Jamaïque',
+  'american samoa': 'Samoa américaines', niue: 'Niue', tahiti: 'Tahiti', 'new caledonia': 'Nouvelle-Calédonie',
+};
+
+const rankingRaw = read<WorldRanking | null>(DATA, 'rankings.json', null);
+const nationByKey = new Map(Object.values(teams).filter((t) => t.national).map((t) => [keyOf(t.espnName), t]));
+/** Classement mondial, chaque ligne reliée à l'équipe de l'app quand elle existe. */
+export const worldRanking = rankingRaw && rankingRaw.entries.length
+  ? {
+      ...rankingRaw,
+      entries: rankingRaw.entries.map((e) => {
+        const k = keyOf(e.name);
+        const t = nationByKey.get(k) ?? (k === 'usa' ? nationByKey.get('united states') : k === 'united states' ? nationByKey.get('usa') : undefined);
+        return { ...e, teamId: t?.id ?? null, nameFr: t?.name ?? teamConfig[k]?.fr ?? NATIONS_FR[k] ?? e.name };
+      }),
+    }
+  : null;
+export const worldRankOf = new Map((worldRanking?.entries ?? []).filter((e) => e.teamId).map((e) => [e.teamId!, e]));
 
 export const meta: Meta = read<Meta>(DATA, 'meta.json', {
   updatedAt: null,

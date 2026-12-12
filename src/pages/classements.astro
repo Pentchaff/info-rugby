@@ -4,7 +4,7 @@ import TeamLogo from '../components/TeamLogo.astro';
 import RulesViz from '../components/RulesViz.astro';
 import TableauFinal from '../components/TableauFinal.astro';
 import SeasonTimeline from '../components/SeasonTimeline.astro';
-import { competitionBySlug, competitions, dayShortParis, matches, standings, team, teamUrl, timeParis } from '../lib/data';
+import { competitionBySlug, competitions, dayShortParis, matches, standings, team, teamUrl, timeParis, worldRanking } from '../lib/data';
 import { RULES, placeTone } from '../lib/rules';
 import { OUTCOMES } from '../lib/standings';
 import type { StandingRow } from '../lib/types';
@@ -41,6 +41,8 @@ const sim = Object.fromEntries(
     },
   ]),
 );
+const fmtPts = (n: number) => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtDate = (d: string | null) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }) : d);
 const outcomeLabels = (h: string, a: string): [keyof typeof OUTCOMES, string][] => [
   ['none', 'Pas encore joué'],
   ['homeBonus', `${h} gagne + bonus offensif`],
@@ -54,9 +56,10 @@ const outcomeLabels = (h: string, a: string): [keyof typeof OUTCOMES, string][] 
 ---
 <Layout title="Classements" active="classements">
   <h1>Classements</h1>
-  {comps.length === 0 && <p class="empty card">Aucun classement disponible pour le moment.</p>}
+  {comps.length === 0 && !worldRanking && <p class="empty card">Aucun classement disponible pour le moment.</p>}
   <div class="chips" role="tablist">
     {comps.map((c, i) => <button class:list={['chip', i === 0 && 'active']} type="button" data-tab={c.slug}>{c.name}</button>)}
+    {worldRanking && <button class:list={['chip', comps.length === 0 && 'active']} type="button" data-tab="mondial">Classement mondial</button>}
   </div>
   {comps.map((c, i) => {
     const rules = RULES[c.slug];
@@ -136,6 +139,36 @@ const outcomeLabels = (h: string, a: string): [keyof typeof OUTCOMES, string][] 
       </section>
     );
   })}
+  {worldRanking && (
+    <section data-panel="mondial" hidden={comps.length > 0}>
+      <h2>Classement World Rugby</h2>
+      <p class="muted small">
+        Classement officiel des sélections masculines{worldRanking.effective && <> au {fmtDate(worldRanking.effective)}</>}.
+        Les points s'échangent à chaque test-match selon l'écart de niveau entre les deux équipes.
+      </p>
+      <div class="card scroll-x" style="margin-top:10px">
+        <table>
+          <thead><tr><th>#</th><th class="l">Équipe</th><th>Points</th><th></th></tr></thead>
+          <tbody>
+            {worldRanking.entries.map((e) => {
+              const t = e.teamId ? team(e.teamId) : null;
+              const moved = e.prevPos !== null ? e.prevPos - e.pos : 0;
+              const dp = e.prevPts !== null ? Math.round((e.pts - e.prevPts) * 100) / 100 : 0;
+              return (
+                <tr data-team={t?.id}>
+                  <td>{e.pos}</td>
+                  <td class="l">{t ? <a href={teamUrl(t.id)} class="tn"><TeamLogo team={t} /> {e.nameFr}</a> : <span class="tn wr-plain">{e.nameFr}</span>}</td>
+                  <td class="pts">{fmtPts(e.pts)}{dp !== 0 && <span class:list={['muted small wr-dp']}> ({dp > 0 ? '+' : ''}{fmtPts(dp)})</span>}</td>
+                  <td>{moved > 0 ? <span class="mv up">▲{moved}</span> : moved < 0 ? <span class="mv down">▼{-moved}</span> : ''}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small">Entre parenthèses et en flèches : l'évolution depuis la publication précédente. Source : World Rugby.</p>
+    </section>
+  )}
   <script type="application/json" id="sim-data" set:html={JSON.stringify(sim)} />
 </Layout>
 
@@ -144,6 +177,11 @@ const outcomeLabels = (h: string, a: string): [keyof typeof OUTCOMES, string][] 
   .tn { display: flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; }
   .tn :global(.logo) { width: 22px; height: 22px; }
   .pts { font-weight: 800; }
+  .wr-plain { padding-left: 30px; font-weight: 500; }
+  .wr-dp { font-weight: 400; }
+  .mv { font-size: .75rem; font-weight: 700; }
+  .mv.up { color: var(--win); }
+  .mv.down { color: var(--live); }
   .zone { border-left: 3px solid transparent; padding-left: 8px; }
   .zone.up { border-left-color: var(--win); }
   .zone.mid { border-left-color: var(--gold); }

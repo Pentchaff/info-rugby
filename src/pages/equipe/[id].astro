@@ -3,13 +3,14 @@ import Layout from '../../layouts/Layout.astro';
 import MatchCard from '../../components/MatchCard.astro';
 import TeamLogo from '../../components/TeamLogo.astro';
 import StakesTable from '../../components/StakesTable.astro';
-import { competitionBySlug, matchById, matches, playerPosition, playerUrl, players, teams, url } from '../../lib/data';
+import { competitionBySlug, matchById, matches, playerPosition, playerUrl, players, teams, url, worldRankOf } from '../../lib/data';
 import type { Team } from '../../lib/types';
 
 export function getStaticPaths() {
   return Object.values(teams).map((t) => ({ params: { id: t.id }, props: { team: t } }));
 }
 const { team: t } = Astro.props as { team: Team };
+const wr = worldRankOf.get(t.id);
 const own = matches.filter((m) => m.home.teamId === t.id || m.away.teamId === t.id);
 const next = own.filter((m) => m.status !== 'final' && m.status !== 'canceled').slice(0, 5);
 const last = own.filter((m) => m.status === 'final').reverse().slice(0, 10);
@@ -32,6 +33,7 @@ squad.sort((a, b) => {
     <div>
       <h1>{t.name}</h1>
       <p class="muted small">{t.competitions.map((c) => competitionBySlug.get(c)?.name).filter(Boolean).join(' · ')}</p>
+      {wr && <p class="small"><a class="link" href={url('classements/#mondial')}>{wr.pos === 1 ? '1re' : `${wr.pos}e`} au classement World Rugby</a> <span class="muted">({wr.pts.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} pts)</span></p>}
     </div>
   </section>
   <button class="btn" id="fav" type="button" data-team={t.id} aria-pressed="false">☆ Ajouter aux favoris</button>
