@@ -4,7 +4,7 @@ App web pour suivre le rugby à XV : calendrier, où regarder en France, scores,
 
 **Site :** https://pentchaff.github.io/info-rugby/
 
-- Cahier des charges : [`docs/SPEC.md`](docs/SPEC.md) · vocabulaire : [`GLOSSARY.md`](GLOSSARY.md) · décisions : [`docs/adr/`](docs/adr/)
+- Cahier des charges (V1, et V2 au §11) : [`docs/SPEC.md`](docs/SPEC.md) · vocabulaire : [`GLOSSARY.md`](GLOSSARY.md) · décisions : [`docs/adr/`](docs/adr/)
 
 ## Fonctionnement
 
