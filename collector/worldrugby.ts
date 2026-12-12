@@ -2,8 +2,9 @@
 import { fetchJson } from './http.ts';
 import type { WorldRanking } from '../src/lib/types.ts';
 
-// Deux adresses du même service (même format) : on prend la première qui répond.
+// Adresses du même service World Rugby (même format) : on prend la première qui répond.
 const URLS = [
+  'https://api.wr-rims-prod.pulselive.com/rugby/v3/rankings/mru?language=en',
   'https://api.wr-rrc.worldrugby.org/rugby/v1/rankings/mru?language=en',
   'https://cmsapi.pulselive.com/rugby/rankings/mru?language=en&client=pulse',
 ];
