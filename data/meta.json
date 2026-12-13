@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-13T01:29:05.797Z",
-  "lastFullAt": "2026-12-13T01:29:05.797Z",
+  "updatedAt": "2026-12-13T14:58:12.876Z",
+  "lastFullAt": "2026-12-13T14:58:12.876Z",
   "season": {
     "start": "2026-08-01T00:00:00.000Z",
     "end": "2027-07-31T23:59:00.000Z",
@@ -52,11 +52,13 @@
     "@CanalplusSport": "UC8ggH3zU61XO0nMskSQwZdA",
     "@LNRofficiel": "UCbFKMZb7vDQ4wl6UIqq4DNw"
   },
-  "errors": [],
+  "errors": [
+    "Wikidata (lot 1): The operation was aborted due to timeout"
+  ],
   "lastRun": {
     "mode": "full",
-    "at": "2026-12-13T01:29:05.797Z",
-    "durationSec": 23
+    "at": "2026-12-13T14:58:12.876Z",
+    "durationSec": 108
   },
   "doneDays": {
     "top14": [
@@ -1127,5 +1129,5 @@
       "20261210"
     ]
   },
-  "lastFarAt": "2026-12-12T15:41:36.295Z"
+  "lastFarAt": "2026-12-13T14:58:12.876Z"
 }
