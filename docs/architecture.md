@@ -150,3 +150,12 @@ Mis en place avec cette architecture (skills dans les deux dépôts, `.mcp.json`
 2. **Format `vdd-positions` v2** allégé et publié.
 3. **Stockage des positions brutes** : Google Drive (proposé) ou Releases du dépôt privé.
 4. **Numérotation des ADR** : deux branches non fusionnées créent chacune un ADR 0005 (`claude/maquette-fil-du-match` : Vue du dessus ; `claude/adoring-dijkstra-23o6b8` : Portraits). À renuméroter avant fusion.
+
+## 9. Feuille de route
+
+Ordre décidé par Alexis le 15 décembre 2026 :
+
+1. **Preuve de concept sur Colab** (GPU gratuit), en attendant l'ordinateur puissant : le carnet `jalon1-un-essai.ipynb` piloté par Claude Code via le MCP Colab, sur l'extrait déjà déposé dans `Mon Drive/vue-du-dessus/extrait.mp4`.
+2. **Travail sur le moteur** à partir des comptes rendus de ce PoC (étalonnage, suivi, équipes), puis jalon 2.
+3. **Acquisition des vidéos**, qui ne demande pas de gros GPU. Piste à étudier : une **extension Chrome qui capture l'écran** pendant la lecture du résumé (API `tabCapture` / `MediaRecorder`), envoie l'extrait dans Drive, puis le moteur le traite. Elle contourne le blocage de `yt-dlp` sans serveur. À vérifier : qualité et cadence de la capture, droits (même règle qu'ADR 0005 : recherche privée, vidéo supprimée après calcul), automatisation sans intervention.
+4. **Runner auto-hébergé** (ADR 0006) quand l'ordinateur puissant est disponible.
