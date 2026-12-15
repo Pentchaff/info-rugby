@@ -1,6 +1,6 @@
 # Architecture : Info Rugby et son moteur de vision
 
-**Statut : proposition, à valider.** Elle sert le MVP v1 décrit dans [`intent.md`](../intent.md). Une fois validée, les choix structurants deviennent des ADR (0006 et suivants).
+**Statut : validée le 15 décembre 2026** pour le choix du runner (ADR 0006). Elle sert le MVP v1 décrit dans [`intent.md`](../intent.md). Les autres choix (format v2, stockage) deviendront des ADR à leur mise en œuvre.
 
 ## 1. Vue d'ensemble
 
@@ -59,7 +59,7 @@ Le schéma est décrit une seule fois, en JSON Schema, dans `info-rugby-vision/s
 
 YouTube bloque `yt-dlp` depuis les adresses de centres de données (« Sign in to confirm you're not a bot ») : Colab, Kaggle et GitHub Actions sont touchés. Le carnet actuel le prévoit déjà (« si YouTube bloque », dépôt manuel dans Drive). **Le téléchargement doit donc partir d'une connexion domestique.**
 
-### Proposition : un runner GitHub auto-hébergé sur l'ordinateur d'Alexis
+### Décision : un runner GitHub auto-hébergé sur l'ordinateur d'Alexis (ADR 0006)
 
 - Gratuit, piloté par un workflow planifié du dépôt privé (journal, relance, notifications d'échec par GitHub).
 - Le runner télécharge depuis la connexion domestique, découpe, calcule, publie, puis supprime.
@@ -120,7 +120,7 @@ Les modèles restent sous licence permissive et s'entraînent sur processeur ou 
 
 ## 7. Outils pour avancer avec Claude Code
 
-À mettre en place après validation de cette architecture.
+Mis en place avec cette architecture (skills dans les deux dépôts, `.mcp.json` Colab dans info-rugby-vision).
 
 ### Skills (`.claude/skills/`)
 
@@ -129,6 +129,7 @@ Les modèles restent sous licence permissive et s'entraînent sur processeur ou 
 | info-rugby-vision | `analyser-un-resume` | Lancer le moteur sur une vidéo ou un extrait, lire le compte rendu, juger les images de contrôle |
 | info-rugby-vision | `verifier-etalonnage` | Procédure visuelle : lignes reprojetées, erreur, dérive, comment corriger les repères |
 | info-rugby-vision | `ajouter-une-brique` | Vérifier la licence d'une dépendance **et** de ses poids, compléter `LICENCES.md` |
+| info-rugby-vision | `installer-le-runner` | Installer, vérifier et dépanner le runner auto-hébergé (ADR 0006) |
 | info-rugby-vision | `piloter-colab` | Version skill des consignes `docs/consignes-claude-code-local.md` (MCP Colab) |
 | les deux | `format-positions` | Faire évoluer `vdd-positions` des deux côtés : schéma, validation, lecteur, tests |
 | info-rugby | `integrer-vue-du-dessus` | Brancher des positions publiées dans la page match et le Fil du match |
@@ -145,7 +146,7 @@ Les modèles restent sous licence permissive et s'entraînent sur processeur ou 
 
 ## 8. Décisions à prendre (futurs ADR)
 
-1. **Où tourne le moteur autonome** : runner auto-hébergé sur l'ordinateur d'Alexis (proposé) ou autre.
+1. ~~Où tourne le moteur autonome~~ : runner auto-hébergé sur l'ordinateur d'Alexis, **décidé** (ADR 0006).
 2. **Format `vdd-positions` v2** allégé et publié.
 3. **Stockage des positions brutes** : Google Drive (proposé) ou Releases du dépôt privé.
 4. **Numérotation des ADR** : deux branches non fusionnées créent chacune un ADR 0005 (`claude/maquette-fil-du-match` : Vue du dessus ; `claude/adoring-dijkstra-23o6b8` : Portraits). À renuméroter avant fusion.

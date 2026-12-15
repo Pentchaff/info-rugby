@@ -63,6 +63,6 @@ Le MVP v1 est atteint quand, pour les matchs du **Stade Toulousain en Champions 
 
 ## 7. Questions ouvertes
 
-- Où tourne le moteur autonome, sachant que YouTube bloque les téléchargements depuis les serveurs (Colab, GitHub Actions) ? Proposition dans [`docs/architecture.md`](docs/architecture.md).
+- ~~Où tourne le moteur autonome~~ : sur un runner auto-hébergé chez le propriétaire (ADR 0006).
 - Faut-il élargir aux Six Nations (World Rugby / Six Nations publient aussi des résumés longs) dès le MVP ?
 - Ordre entre ce MVP et la V2 « compagnon du week-end » (échéance Six Nations 2027) : les deux partagent le Fil du match.
