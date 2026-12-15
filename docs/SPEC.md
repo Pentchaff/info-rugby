@@ -204,7 +204,10 @@ Issu de la session de grilling du 14 décembre 2026, après la maquette du **Fil
   - détecter les joueurs et les suivre d'image en image ;
   - séparer les équipes par la couleur du maillot ;
   - projeter sur le terrain grâce aux lignes visibles (terrain standard de 100 × 70 m, en-buts estimés).
-- Gemini (clé personnelle) sert seulement à repérer les ralentis et gros plans du diffuseur, écartés pendant la recherche, et à nommer les phases de jeu.
+- Gemini (clé personnelle) sert seulement à ce que la vision classique fait mal :
+  - repérer les ralentis et gros plans du diffuseur, écartés pendant la recherche ;
+  - nommer les phases de jeu ;
+  - nommer les lignes du terrain pour l'étalonnage automatique. La vision trouve les lignes au pixel près, Gemini dit laquelle est la médiane ou les 22 m en s'aidant d'autres images de l'extrait (logo du milieu, poteaux), et la géométrie vérifie et corrige un nommage décalé. Les positions restent toujours calculées par la vision.
 - Le chrono et le score incrustés par le diffuseur sont lus à l'écran. Ils datent chaque extrait en minute de Match et vérifient la correspondance avec le Fil du match.
 - Les positions brutes sont gardées : chaque image, l'horodatage, la confiance de chaque point, à 10 images/s. Le site recevra une version allégée par Match validé (5 images/s, compressée).
 
