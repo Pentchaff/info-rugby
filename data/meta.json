@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-16T07:58:33.394Z",
-  "lastFullAt": "2026-12-16T07:58:33.394Z",
+  "updatedAt": "2026-12-16T18:51:16.912Z",
+  "lastFullAt": "2026-12-16T18:51:16.912Z",
   "season": {
     "start": "2026-08-01T00:00:00.000Z",
     "end": "2027-07-31T23:59:00.000Z",
@@ -52,14 +52,11 @@
     "@CanalplusSport": "UC8ggH3zU61XO0nMskSQwZdA",
     "@LNRofficiel": "UCbFKMZb7vDQ4wl6UIqq4DNw"
   },
-  "errors": [
-    "YouTube @InvestecChampionsCup: HTTP 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCqn9RhigXvnvVUkKm5iAjxg",
-    "YouTube @CanalplusSport: HTTP 503 https://www.youtube.com/feeds/videos.xml?channel_id=UC8ggH3zU61XO0nMskSQwZdA"
-  ],
+  "errors": [],
   "lastRun": {
     "mode": "full",
-    "at": "2026-12-16T07:58:33.394Z",
-    "durationSec": 31
+    "at": "2026-12-16T18:51:16.912Z",
+    "durationSec": 12
   },
   "doneDays": {
     "top14": [
