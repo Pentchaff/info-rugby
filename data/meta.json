@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-18T14:04:34.871Z",
-  "lastFullAt": "2026-12-18T14:04:34.871Z",
+  "updatedAt": "2026-12-18T22:29:37.016Z",
+  "lastFullAt": "2026-12-18T22:29:37.016Z",
   "season": {
     "start": "2026-08-01T00:00:00.000Z",
     "end": "2027-07-31T23:59:00.000Z",
@@ -10,7 +10,7 @@
     "top14": {
       "espnId": "270559",
       "espnName": "French Top 14",
-      "matches": 187
+      "matches": 188
     },
     "champions-cup": {
       "espnId": "271937",
@@ -55,8 +55,8 @@
   "errors": [],
   "lastRun": {
     "mode": "full",
-    "at": "2026-12-18T14:04:34.871Z",
-    "durationSec": 15
+    "at": "2026-12-18T22:29:37.016Z",
+    "durationSec": 14
   },
   "doneDays": {
     "top14": [
