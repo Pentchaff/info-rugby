@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20T08:23:11.794Z",
-  "lastFullAt": "2026-12-20T08:23:11.794Z",
+  "updatedAt": "2026-12-20T14:46:35.017Z",
+  "lastFullAt": "2026-12-20T14:46:35.017Z",
   "season": {
     "start": "2026-08-01T00:00:00.000Z",
     "end": "2027-07-31T23:59:00.000Z",
@@ -52,65 +52,11 @@
     "@CanalplusSport": "UC8ggH3zU61XO0nMskSQwZdA",
     "@LNRofficiel": "UCbFKMZb7vDQ4wl6UIqq4DNw"
   },
-  "errors": [
-    "matchs challenge-cup 20270114: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/272073/scoreboard?dates=20270114",
-    "matchs challenge-cup 20270115: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/272073/scoreboard?dates=20270115",
-    "matchs challenge-cup 20270119: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/272073/scoreboard?dates=20270119",
-    "calendrier six-nations (180659): HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/180659/scoreboard",
-    "matchs six-nations 20261220: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/180659/scoreboard?dates=20261220",
-    "matchs six-nations 20261218: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/180659/scoreboard?dates=20261218",
-    "matchs six-nations 20261219: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/180659/scoreboard?dates=20261219",
-    "calendrier nations-championship (17567): HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard",
-    "matchs nations-championship 20261219: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261219",
-    "matchs nations-championship 20261220: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261220",
-    "matchs nations-championship 20261221: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261221",
-    "calendrier tests (289234): HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/289234/scoreboard",
-    "matchs tests 20261218: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/289234/scoreboard?dates=20261218",
-    "matchs tests 20261219: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/289234/scoreboard?dates=20261219",
-    "matchs tests 20261220: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/289234/scoreboard?dates=20261220",
-    "calendrier rugby-championship (244293): HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/244293/scoreboard",
-    "matchs rugby-championship 20261219: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/244293/scoreboard?dates=20261219",
-    "matchs rugby-championship 20261218: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/244293/scoreboard?dates=20261218",
-    "matchs rugby-championship 20261221: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/244293/scoreboard?dates=20261221",
-    "calendrier coupe-du-monde (164205): HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/164205/scoreboard",
-    "matchs coupe-du-monde 20261219: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/164205/scoreboard?dates=20261219",
-    "matchs coupe-du-monde 20261220: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/164205/scoreboard?dates=20261220",
-    "matchs coupe-du-monde 20261218: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/164205/scoreboard?dates=20261218",
-    "feuille de match 604438: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604438",
-    "feuille de match 604443: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604443",
-    "feuille de match 604440: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604440",
-    "feuille de match 604441: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604441",
-    "feuille de match 604442: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604442",
-    "feuille de match 604444: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604444",
-    "feuille de match 604420: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604420",
-    "feuille de match 604418: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604418",
-    "feuille de match 604421: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604421",
-    "feuille de match 604422: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604422",
-    "feuille de match 604423: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604423",
-    "feuille de match 604394: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604394",
-    "feuille de match 604389: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604389",
-    "feuille de match 604390: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604390",
-    "feuille de match 604392: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604392",
-    "feuille de match 604391: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604391",
-    "feuille de match 604388: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604388",
-    "feuille de match 604386: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604386",
-    "feuille de match 604382: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604382",
-    "feuille de match 604383: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604383",
-    "feuille de match 604385: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604385",
-    "feuille de match 604384: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604384",
-    "feuille de match 604381: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604381",
-    "feuille de match 604379: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604379",
-    "feuille de match 604375: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604375",
-    "feuille de match 604376: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604376",
-    "feuille de match 604377: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604377",
-    "feuille de match 604378: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604378",
-    "feuille de match 604373: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604373",
-    "feuille de match 604374: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604374"
-  ],
+  "errors": [],
   "lastRun": {
     "mode": "full",
-    "at": "2026-12-20T08:23:11.794Z",
-    "durationSec": 23
+    "at": "2026-12-20T14:46:35.017Z",
+    "durationSec": 15
   },
   "doneDays": {
     "top14": [
@@ -669,7 +615,8 @@
       "20261213",
       "20261214",
       "20261215",
-      "20261216"
+      "20261216",
+      "20261217"
     ],
     "nations-championship": [
       "20260801",
@@ -809,7 +756,8 @@
       "20261213",
       "20261214",
       "20261215",
-      "20261216"
+      "20261216",
+      "20261217"
     ],
     "tests": [
       "20260801",
@@ -949,7 +897,8 @@
       "20261213",
       "20261214",
       "20261215",
-      "20261216"
+      "20261216",
+      "20261217"
     ],
     "rugby-championship": [
       "20260801",
@@ -1089,7 +1038,8 @@
       "20261213",
       "20261214",
       "20261215",
-      "20261216"
+      "20261216",
+      "20261217"
     ],
     "coupe-du-monde": [
       "20260801",
@@ -1229,7 +1179,8 @@
       "20261213",
       "20261214",
       "20261215",
-      "20261216"
+      "20261216",
+      "20261217"
     ]
   },
   "lastFarAt": "2026-12-20T08:23:11.794Z"
