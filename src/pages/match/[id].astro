@@ -1,8 +1,9 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import TeamLogo from '../../components/TeamLogo.astro';
-import { competitionBySlug, dayParis, matchById, diffusion, matches, playerUrl, players, positionFr, standings, team, teamUrl, timeParis, url, liveAttrs } from '../../lib/data';
+import { competitionBySlug, dayParis, fils, matchById, diffusion, matches, playerUrl, players, positionFr, standings, team, teamUrl, timeParis, url, liveAttrs } from '../../lib/data';
 import StakesTable from '../../components/StakesTable.astro';
+import FilDuMatch from '../../components/FilDuMatch.astro';
 import { currentRank, groupFor, ord } from '../../lib/stakes';
 import type { LineupEntry, Match } from '../../lib/types';
 
@@ -23,6 +24,7 @@ const scorersBy = (teamId: string) => m.scorers.filter((s) => s.teamId === teamI
 const editUrl = 'https://github.com/Pentchaff/info-rugby/edit/main/config/corrections-diffusion.json';
 const watchUrl = m.resume ? `https://www.youtube.com/watch?v=${m.resume.videoId}` : null;
 const isCanal = /canal/i.test(d.name);
+const fil = final ? fils[m.id] ?? null : null;
 
 const rankH = currentRank(m.competition, home.id);
 const rankA = currentRank(m.competition, away.id);
@@ -89,6 +91,13 @@ const rankIn = (id: string) => (comp?.groups?.length ? groupFor(m.competition, i
             : <a class="btn" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${home.name} ${away.name} résumé rugby`)}`} target="_blank" rel="noopener">Chercher sur YouTube</a>}
         </section>
       )}
+    </>
+  )}
+
+  {fil && (
+    <>
+      <h2>Fil du match</h2>
+      <FilDuMatch match={m} actions={fil} />
     </>
   )}
 

@@ -7,8 +7,9 @@ import { chooseCandidate, lookupClubLogo, lookupParcours, normName } from './wik
 import { fetchFeed, isEmbeddable, resolveChannelId, titleMatches, type FeedVideo } from './youtube.ts';
 import { exists, pool } from './http.ts';
 import { playingTime } from './minutes.ts';
+import { buildFil } from './fil.ts';
 import { fetchWorldRanking } from './worldrugby.ts';
-import type { CompetitionConfig, Match, Meta, Player, StandingGroup, Team, WorldRanking } from '../src/lib/types.ts';
+import type { CompetitionConfig, Match, MatchAction, Meta, Player, StandingGroup, Team, WorldRanking } from '../src/lib/types.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const DATA = join(ROOT, 'data');
@@ -87,6 +88,8 @@ let matches: Match[] = readJson<Match[]>('matches.json', []);
 const teams: Record<string, Team> = readJson('teams.json', {});
 const players: Record<string, Player> = readJson('players.json', {});
 const standings: Record<string, StandingGroup[]> = readJson('standings.json', {});
+// Fil du match par Match terminé (SPEC §11.1), à part : il change rarement, matches.json à chaque passage.
+const fils: Record<string, MatchAction[]> = readJson('fil-du-match.json', {});
 
 // Les matchs d'une saison précédente sont archivés hors du jeu de données courant.
 matches = matches.filter((m) => new Date(m.date) >= season.start);
@@ -262,7 +265,7 @@ async function collectEvents(leagues: Map<string, string>, mode: 'full' | 'light
 
 // ---------- Feuilles de match et joueurs ----------
 
-const SUMMARY_VERSION = 2; // 2 : temps de jeu, coups de pied et cartons par joueur
+const SUMMARY_VERSION = 3; // 2 : temps de jeu, coups de pied et cartons par joueur ; 3 : Fil du match
 
 function needsSummary(m: Match) {
   if (m.status !== 'final' && m.status !== 'live') return false;
@@ -372,6 +375,10 @@ function applySummary(m: Match, s: espn.RawSummary) {
   }
   m.lineups = lineups.home.length || lineups.away.length ? lineups : null;
   m.scorers = scorers.sort((a, b) => b.points - a.points);
+  // Fil du match : seulement pour un Match terminé, et seulement s'il retombe sur le score final.
+  const fil = m.status === 'final' ? buildFil(s.actions, m.home.teamId, m.away.teamId, [m.home.score, m.away.score]) : null;
+  if (fil) fils[m.id] = fil;
+  else if (s.actions.length) delete fils[m.id]; // chronologie présente mais incohérente : pas de Fil faux
 }
 
 async function collectAthletes(leagues: Map<string, string>) {
@@ -581,6 +588,8 @@ async function main() {
   writeJson('matches.json', matches);
   writeJson('teams.json', teams);
   writeJson('players.json', players);
+  for (const id of Object.keys(fils)) if (!byId.has(id) || new Date(byId.get(id)!.date) < season.start) delete fils[id];
+  writeJson('fil-du-match.json', fils);
   writeJson('standings.json', standings);
   if (worldRanking) writeJson('rankings.json', worldRanking);
   writeJson('meta.json', meta);

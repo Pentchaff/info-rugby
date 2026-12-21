@@ -30,6 +30,32 @@ export interface Resume {
   embeddable: boolean;
 }
 
+/** Type d'une Action du Fil du match (GLOSSARY.md). */
+export type ActionType =
+  | 'try' // essai
+  | 'penaltyTry' // essai de pénalité (7 points, sans transformation)
+  | 'conversion' // transformation réussie
+  | 'missedConversion' // transformation manquée (seulement si ESPN la donne)
+  | 'penalty' // pénalité réussie
+  | 'drop'
+  | 'yellow'
+  | 'red'
+  | 'on' // entrée d'un remplaçant
+  | 'off'; // sortie
+
+/** Une Action du Fil du match, avec le score après l'Action. */
+export interface MatchAction {
+  minute: number; // minute affichée par ESPN (« 41' » → 41)
+  added?: number; // temps additionnel (« 40'+2 » → minute 40, added 2)
+  period: number; // 1 ou 2 (au-delà : prolongations)
+  side: 'home' | 'away';
+  type: ActionType;
+  playerId: string | null;
+  /** Pour une entrée : le joueur remplacé (même équipe, même instant). */
+  replaces?: string;
+  score: [number, number]; // [domicile, extérieur] après l'Action
+}
+
 export interface Match {
   id: string;
   competition: string; // slug

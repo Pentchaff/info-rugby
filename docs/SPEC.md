@@ -221,7 +221,7 @@ Plus tard, s'il faut un petit serveur gratuit (nouvel ADR) : notifications push,
   - le type (essai, transformation réussie ou manquée, pénalité, drop, essai de pénalité, carton jaune, carton rouge, entrée, sortie) ;
   - le score après l'Action.
 
-  La chronologie ESPN est déjà lue (`collector/espn.ts`), mais elle sert seulement aux stats des joueurs. Les Matchs déjà joués de la saison sont relus une fois pour remplir leur Fil du match.
+  La chronologie ESPN (`header.competitions[0].details` du « summary ») est rangée dans `data/fil-du-match.json`, un tableau d'Actions par Match (`collector/fil.ts`). Un Fil dont le score ne retombe pas sur le Score final n'est pas enregistré. ESPN ne donne pas les transformations manquées : un essai sans transformation qui le suit est affiché « Non transformé », sans buteur. Les Matchs déjà joués de la saison sont relus une fois pour remplir leur Fil du match (version 3 des feuilles de match).
 - **Écran** (page match d'un Match terminé) :
   - défilement vertical sur un axe central : les Actions de l'équipe à domicile à gauche, celles des visiteurs à droite ;
   - repères de minutes et séparateurs « Coup d'envoi », « Mi-temps », « Fin du match ».
@@ -234,7 +234,7 @@ Plus tard, s'il faut un petit serveur gratuit (nouvel ADR) : notifications push,
 - **Courbe d'écart au score** en bas du Fil.
 - **Ton** : « ludique mais élégant ». Les animations durent au plus 400 ms et sont désactivées avec le réglage « Réduire les animations ».
 - **Si ESPN ne fournit pas de chronologie** pour un Match, l'app n'affiche pas de Fil et garde l'affichage actuel (marqueurs).
-- **Maquette de référence** : `maquettes/fil-du-match.html`, sur la branche `claude/maquette-fil-du-match`.
+- **Maquette de référence** : `maquettes/fil-du-match.html`.
 
 ### 11.2 Feuille de match en vue terrain
 
