@@ -116,3 +116,20 @@ details > summary { cursor: pointer; font-weight: 600; }
 .live-in .lv-hide, .live-post .lv-hide { display: none !important; }
 .live-stale .lv-err { display: block !important; font-size: .7rem; color: var(--muted); }
 .live-post [data-live-clock] { color: var(--muted) !important; }
+
+/* ---------- Mode replay (SPEC §11.5) ----------
+   [data-spoil] : un score ou un résultat, masqué en mode replay.
+   [data-spoil-id="<match>"] : l'élément qui le contient, révélé à la demande (classe .revealed).
+   .spoil-mask : ce qui s'affiche à la place ; le toucher révèle le Match. */
+.spoil-mask, .replay-only { display: none; }
+html.replay [data-spoil-id]:not(.revealed) [data-spoil],
+html.replay [data-spoil]:not([data-spoil-id] [data-spoil]) { display: none !important; }
+html.replay [data-spoil-id]:not(.revealed) .spoil-mask { display: inline-flex; }
+html.replay .replay-only { display: block; }
+.spoil-mask {
+  align-items: center; gap: 4px; cursor: pointer; font: inherit; font-size: .78rem; font-weight: 700;
+  color: var(--muted); background: var(--surface-2); border: 1px dashed var(--border); border-radius: 8px; padding: 2px 8px;
+}
+.spoil-mask::before { content: '👁'; font-size: .85em; }
+.spoil-mask::before { margin-right: 2px; }
+div[data-spoil-id] > .spoil-mask, section[data-spoil-id] > .spoil-mask { width: 100%; justify-content: center; text-align: center; padding: 14px; font-size: .85rem; }

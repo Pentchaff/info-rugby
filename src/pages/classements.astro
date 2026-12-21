@@ -60,6 +60,7 @@ const outcomeLabels = (h: string, a: string): [keyof typeof OUTCOMES, string][] 
 ---
 <Layout title={t('Classements', '順位表')} active="classements">
   <h1>{t('Classements', '順位表')}</h1>
+  <p class="replay-only card pad small">{t('Mode replay : les classements peuvent dévoiler des résultats récents.', 'リプレイモード：順位表から最近の結果がわかる場合があります。')}</p>
   {comps.length === 0 && !worldRanking && <p class="empty card">{t('Aucun classement disponible pour le moment.', '現在表示できる順位表はありません。')}</p>}
   <div class="chips" role="tablist">
     {comps.map((c, i) => <button class:list={['chip', i === 0 && 'active']} type="button" data-tab={c.slug}>{L.comp(c.slug)}</button>)}

@@ -1,0 +1,43 @@
+---
+// Portrait d'un Joueur (Wikimedia Commons, ADR 0007), sinon Médaillon : couleurs du club, initiales, numéro.
+import { players, portraitUrl } from '../lib/data';
+import type { Team } from '../lib/types';
+
+interface Props { playerId: string; team?: Team; jersey?: number | null; size?: number; side?: 'home' | 'away' }
+const { playerId, team, jersey = null, size = 40, side = 'home' } = Astro.props;
+const p = players[playerId];
+const name = p?.name ?? '?';
+const w = name.trim().split(/\s+/);
+const initials = ((w[0]?.[0] ?? '') + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase();
+const src = portraitUrl(p, Math.round(size * 2.5));
+// Texte lisible sur la couleur principale (luminance relative).
+const lum = (hex: string) => {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const [c1, c2] = team?.colors ?? [];
+const style = [
+  `--s:${size}px`,
+  c1 ? `--m1:${c1};--m2:${c2 ?? c1};--mt:${lum(c1) > 0.4 ? '#15201a' : '#ffffff'}` : '',
+].filter(Boolean).join(';');
+---
+<span class:list={['medaillon', !c1 && `side-${side}`]} style={style} aria-hidden="true">
+  {src ? <img src={src} alt="" loading="lazy" width={size} height={size} referrerpolicy="no-referrer" onerror="this.remove()" /> : null}
+  <span class="ini">{initials}</span>
+  {jersey !== null && <span class="no">{jersey}</span>}
+</span>
+
+<style>
+  .medaillon {
+    --m1: #0b6b3a; --m2: #0b6b3a; --mt: #fff;
+    width: var(--s); height: var(--s); flex: none; border-radius: 50%; position: relative; display: grid; place-items: center;
+    background: var(--m1);
+    color: var(--mt); font-weight: 800; font-size: calc(var(--s) * .34); letter-spacing: -.02em;
+    box-shadow: inset 0 0 0 3px var(--m2), inset 0 0 0 4px rgb(0 0 0 / 12%), 0 0 0 2px var(--surface);
+  }
+  .medaillon.side-away { --m1: #b7791f; --m2: #b7791f; --mt: #1a1406; }
+  .medaillon img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 20%; z-index: 1; background: var(--surface-2); }
+  .ini { grid-area: 1 / 1; }
+  .no { position: absolute; z-index: 2; right: -5px; bottom: -4px; min-width: 19px; height: 19px; padding: 0 4px; border-radius: 99px; display: grid; place-items: center; font-size: 11px; letter-spacing: 0; border: 2px solid var(--surface); background: var(--text); color: var(--surface); }
+</style>

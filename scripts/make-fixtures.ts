@@ -41,6 +41,8 @@ names.forEach((n, i) => {
   t9501.lineups!.home.push({ playerId: id, jersey: i + 1, starter: true, position: null });
   players[id] = p;
 });
+// Portrait fictif (ADR 0007) : sans réseau, l'image ne charge pas et le Médaillon reste visible.
+players['5004'].portrait = { file: 'Exemple portrait.jpg', author: 'Auteur fictif', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0' };
 t9501.scorers = [{ playerId: '5004', teamId: '200', tries: 2, points: 10 }, { playerId: '5002', teamId: '200', tries: 0, points: 11 }];
 // Joueurs sud-africains fictifs (pour le Fil du match de 9501).
 ['Siya Kolisi', 'Handré Pollard', 'Cheslin Kolbe', 'Eben Etzebeth', 'Damian de Allende', 'Kurt-Lee Arendse', 'Malcolm Marx', 'Faf de Klerk'].forEach((n, i) => {

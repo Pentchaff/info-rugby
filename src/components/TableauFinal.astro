@@ -146,9 +146,9 @@ const show = !!bracket || cross.length > 0;
         <div class="br-head small muted"><span>{L.group(groups[0].name)}</span><span></span><span>{L.group(groups[1].name)}</span></div>
         {cross.map((f) => (
           <div class:list={['br-row', f.rank === 1 && 'final']} style={`--i:${f.rank - 1}`}>
-            <a class:list={['br-t', finalOf.get(f.rank) && winnerOf(finalOf.get(f.rank)!) === f.a && 'win']} href={teamUrl(f.a)} data-teams={f.a}><TeamLogo team={team(f.a)} /><span class="nm">{team(f.a).name}</span>{scoreOf(f.rank, f.a) !== null && <span class="sc">{scoreOf(f.rank, f.a)}</span>}</a>
+            <a class:list={['br-t', finalOf.get(f.rank) && winnerOf(finalOf.get(f.rank)!) === f.a && 'win']} href={teamUrl(f.a)} data-teams={f.a}><TeamLogo team={team(f.a)} /><span class="nm">{team(f.a).name}</span>{scoreOf(f.rank, f.a) !== null && <span class="sc" data-spoil>{scoreOf(f.rank, f.a)}</span>}</a>
             <a class="br-mid" href={finalOf.get(f.rank) ? matchUrl(finalOf.get(f.rank)!.id) : undefined}><span class="line l"></span><span class="br-lab">{f.rank === 1 ? t('Finale', '決勝') : ord(f.rank)}</span><span class="line r"></span></a>
-            {f.b ? <a class:list={['br-t r', finalOf.get(f.rank) && winnerOf(finalOf.get(f.rank)!) === f.b && 'win']} href={teamUrl(f.b)} data-teams={f.b}>{scoreOf(f.rank, f.b) !== null && <span class="sc">{scoreOf(f.rank, f.b)}</span>}<span class="nm">{team(f.b).name}</span><TeamLogo team={team(f.b)} /></a> : <span></span>}
+            {f.b ? <a class:list={['br-t r', finalOf.get(f.rank) && winnerOf(finalOf.get(f.rank)!) === f.b && 'win']} href={teamUrl(f.b)} data-teams={f.b}>{scoreOf(f.rank, f.b) !== null && <span class="sc" data-spoil>{scoreOf(f.rank, f.b)}</span>}<span class="nm">{team(f.b).name}</span><TeamLogo team={team(f.b)} /></a> : <span></span>}
           </div>
         ))}
         <p class="muted small hint">{t('Finale entre les deux premiers, puis 2e contre 2e, 3e contre 3e… pour les places suivantes.', '1位同士で決勝、以下2位対2位、3位対3位…で順位を決定。')}</p>
@@ -204,6 +204,7 @@ const show = !!bracket || cross.length > 0;
   .sc { font-weight: 800; font-variant-numeric: tabular-nums; margin: 0 2px; }
   .br-t:not(.win) .sc { opacity: .6; }
   .br-t.win .nm { font-weight: 800; }
+  :global(html.replay) .br-t.win .nm { font-weight: inherit; }
   .ranking { margin-bottom: 10px; }
   .ranking .l { text-align: left; }
   .ranking .pl { font-weight: 800; }
