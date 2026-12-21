@@ -1,5 +1,6 @@
 // Recherche des Diffuseurs via Gemini + Google Search, depuis l'appareil, avec la Clé personnelle (ADR 0003).
 import { get, set, KEYS } from './storage';
+import { t } from './lang';
 
 export const DEFAULT_MODEL = 'gemini-flash-latest';
 const API = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -83,7 +84,7 @@ export async function refreshBroadcasters(upcoming: UpcomingMatch[], onProgress?
   if (!getKey()) return 0;
   const todo = upcoming.filter((m) => !m.correction && !fresh(cached(m.id)));
   for (let i = 0; i < todo.length; i += 10) {
-    onProgress?.(`Recherche des diffuseurs… (${Math.min(i + 10, todo.length)}/${todo.length})`);
+    onProgress?.(`${t('Recherche des diffuseurs…', '放送局を検索中…')} (${Math.min(i + 10, todo.length)}/${todo.length})`);
     await lookupBatch(todo.slice(i, i + 10));
   }
   return todo.length;
@@ -98,6 +99,6 @@ export function applyCachedBroadcasters(root: ParentNode = document) {
     const name = el.querySelector('.diff-name');
     if (name) name.textContent = c.list.join(' / ');
     el.dataset.source = 'gemini';
-    el.title = 'Trouvé par une recherche Google (Gemini)';
+    el.title = t('Trouvé par une recherche Google (Gemini)', 'Google 検索（Gemini）で見つかりました');
   });
 }

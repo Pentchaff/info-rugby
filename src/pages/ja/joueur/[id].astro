@@ -1,0 +1,10 @@
+---
+// Version japonaise : même page que la version française, la langue vient de l'adresse (/ja/).
+import Page from '../../joueur/[id].astro';
+import { playerPaths } from '../../../lib/paths';
+
+export function getStaticPaths() {
+  return playerPaths();
+}
+---
+<Page {...Astro.props} />

@@ -4,6 +4,8 @@
 // data-live-date et data-live-status. À l'intérieur : [data-live-score="home|away"] et [data-live-clock].
 // Classes posées sur l'élément : live-in (en cours), live-post (terminé), live-stale (ESPN injoignable).
 
+import { t } from './lang';
+
 const SITE = 'https://site.api.espn.com/apis/site/v2/sports/rugby';
 const POLL = 30_000;
 const BEFORE = 15 * 60_000; // on commence à surveiller un quart d'heure avant le coup d'envoi
@@ -37,10 +39,10 @@ const ymd = (iso: string) => iso.slice(0, 10).replace(/-/g, '');
 function clockOf(st: any): string {
   const name = String(st?.type?.name ?? '');
   const short = String(st?.type?.shortDetail ?? st?.displayClock ?? '').trim();
-  if (/HALF_?TIME/i.test(name) || /^HT$/i.test(short)) return 'Mi-temps';
-  if (st?.type?.state === 'post') return 'Terminé';
+  if (/HALF_?TIME/i.test(name) || /^HT$/i.test(short)) return t('Mi-temps', 'ハーフタイム');
+  if (st?.type?.state === 'post') return t('Terminé', '試合終了');
   const m = short.match(/\d+(\+\d+)?'?/);
-  return m ? `${m[0].replace(/'$/, '')}'` : 'En cours';
+  return m ? `${m[0].replace(/'$/, '')}'` : t('En cours', '試合中');
 }
 
 async function fetchLeague(league: string, day: string): Promise<Map<string, LiveState>> {
@@ -69,7 +71,7 @@ function apply(id: string, s: LiveState) {
     el.querySelectorAll<HTMLElement>('[data-live-score="away"]').forEach((x) => (x.textContent = s.away || '0'));
     // data-live-clock="short" : temps de jeu seul (place réduite), sinon « En cours · 52' ».
     el.querySelectorAll<HTMLElement>('[data-live-clock]').forEach(
-      (x) => (x.textContent = s.state === 'post' ? 'Terminé' : x.dataset.liveClock === 'short' ? s.clock : `En cours · ${s.clock}`),
+      (x) => (x.textContent = s.state === 'post' ? t('Terminé', '試合終了') : x.dataset.liveClock === 'short' ? s.clock : `${t('En cours', '試合中')} · ${s.clock}`),
     );
   }
 }

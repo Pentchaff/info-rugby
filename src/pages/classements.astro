@@ -4,15 +4,19 @@ import TeamLogo from '../components/TeamLogo.astro';
 import RulesViz from '../components/RulesViz.astro';
 import TableauFinal from '../components/TableauFinal.astro';
 import SeasonTimeline from '../components/SeasonTimeline.astro';
-import { competitionBySlug, competitions, dayShortParis, matches, standings, team, teamUrl, timeParis, worldRanking } from '../lib/data';
-import { RULES, placeTone } from '../lib/rules';
+import { competitionBySlug, competitions, matches, standings, worldRanking } from '../lib/data';
+import { placeTone, rulesFor } from '../lib/rules';
+import { useI18n } from '../lib/i18n';
 import { OUTCOMES } from '../lib/standings';
 import type { StandingRow } from '../lib/types';
 
+const L = useI18n(Astro);
+const { t, teamUrl } = L;
+const team = L.team;
 const comps = competitions.filter((c) => standings[c.slug]?.length);
 const cols: { key: keyof StandingRow; label: string }[] = [
-  { key: 'played', label: 'J' }, { key: 'won', label: 'G' }, { key: 'drawn', label: 'N' }, { key: 'lost', label: 'P' },
-  { key: 'diff', label: 'Diff' }, { key: 'bonus', label: 'Bo' }, { key: 'points', label: 'Pts' },
+  { key: 'played', label: t('J', '試') }, { key: 'won', label: t('G', '勝') }, { key: 'drawn', label: t('N', '分') }, { key: 'lost', label: t('P', '敗') },
+  { key: 'diff', label: t('Diff', '差') }, { key: 'bonus', label: t('Bo', 'BP') }, { key: 'points', label: t('Pts', '勝点') },
 ];
 
 // Prochaine journée : matchs à venir dans les 4 jours suivant le prochain match de la compétition.
@@ -27,42 +31,42 @@ function nextRound(slug: string) {
   return up
     .filter((m) => new Date(m.date).getTime() < first + 4 * 24 * 3600_000)
     .filter((m) => inGroup(m.home.teamId) && inGroup(m.away.teamId) && (cross || inGroup(m.home.teamId) === inGroup(m.away.teamId)))
-    .map((m) => ({ id: m.id, home: m.home.teamId, away: m.away.teamId, when: `${dayShortParis(m.date)} ${timeParis(m.date)}` }));
+    .map((m) => ({ id: m.id, home: m.home.teamId, away: m.away.teamId, when: `${L.dayShort(m.date)} ${L.time(m.date)}` }));
 }
 const sim = Object.fromEntries(
   comps.map((c) => [
     c.slug,
     {
       groups: standings[c.slug].map((g) => ({
-        name: g.name,
+        name: g.name ? L.group(g.name) : g.name,
         rows: g.rows.map((r) => ({ teamId: r.teamId, name: team(r.teamId).name, logo: team(r.teamId).logo, points: r.points ?? 0, diff: r.diff ?? 0, played: r.played ?? 0 })),
       })),
       matches: nextRound(c.slug),
     },
   ]),
 );
-const fmtPts = (n: number) => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const fmtDate = (d: string | null) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }) : d);
+const fmtPts = (n: number) => L.num(n, 2);
+const fmtDate = (d: string | null) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? L.longDate(d) : d);
 const outcomeLabels = (h: string, a: string): [keyof typeof OUTCOMES, string][] => [
-  ['none', 'Pas encore joué'],
-  ['homeBonus', `${h} gagne + bonus offensif`],
-  ['home', `${h} gagne`],
-  ['homeClose', `${h} gagne, bonus défensif ${a}`],
-  ['draw', 'Match nul'],
-  ['awayClose', `${a} gagne, bonus défensif ${h}`],
-  ['away', `${a} gagne`],
-  ['awayBonus', `${a} gagne + bonus offensif`],
+  ['none', t('Pas encore joué', '未定')],
+  ['homeBonus', t(`${h} gagne + bonus offensif`, `${h}勝利 + トライボーナス`)],
+  ['home', t(`${h} gagne`, `${h}勝利`)],
+  ['homeClose', t(`${h} gagne, bonus défensif ${a}`, `${h}勝利、${a}に惜敗ボーナス`)],
+  ['draw', t('Match nul', '引き分け')],
+  ['awayClose', t(`${a} gagne, bonus défensif ${h}`, `${a}勝利、${h}に惜敗ボーナス`)],
+  ['away', t(`${a} gagne`, `${a}勝利`)],
+  ['awayBonus', t(`${a} gagne + bonus offensif`, `${a}勝利 + トライボーナス`)],
 ];
 ---
-<Layout title="Classements" active="classements">
-  <h1>Classements</h1>
-  {comps.length === 0 && !worldRanking && <p class="empty card">Aucun classement disponible pour le moment.</p>}
+<Layout title={t('Classements', '順位表')} active="classements">
+  <h1>{t('Classements', '順位表')}</h1>
+  {comps.length === 0 && !worldRanking && <p class="empty card">{t('Aucun classement disponible pour le moment.', '現在表示できる順位表はありません。')}</p>}
   <div class="chips" role="tablist">
-    {comps.map((c, i) => <button class:list={['chip', i === 0 && 'active']} type="button" data-tab={c.slug}>{c.name}</button>)}
-    {worldRanking && <button class:list={['chip', comps.length === 0 && 'active']} type="button" data-tab="mondial">Classement mondial</button>}
+    {comps.map((c, i) => <button class:list={['chip', i === 0 && 'active']} type="button" data-tab={c.slug}>{L.comp(c.slug)}</button>)}
+    {worldRanking && <button class:list={['chip', comps.length === 0 && 'active']} type="button" data-tab="mondial">{t('Classement mondial', '世界ランキング')}</button>}
   </div>
   {comps.map((c, i) => {
-    const rules = RULES[c.slug];
+    const rules = rulesFor(c.slug, L.lang);
     const s = sim[c.slug];
     return (
       <section data-panel={c.slug} hidden={i !== 0}>
@@ -71,17 +75,17 @@ const outcomeLabels = (h: string, a: string): [keyof typeof OUTCOMES, string][] 
           const shown = cols.filter((col) => g.rows.some((r) => r[col.key] !== null));
           return (
             <>
-              {g.name && standings[c.slug].length > 1 && <h3>{g.name.replace(/^Pool/, 'Poule')}</h3>}
+              {g.name && standings[c.slug].length > 1 && <h3>{L.group(g.name)}</h3>}
               <div class="card scroll-x" style="margin-top:10px">
                 <table>
-                  <thead><tr><th>#</th><th class="l">Équipe</th>{shown.map((col) => <th>{col.label}</th>)}</tr></thead>
+                  <thead><tr><th>#</th><th class="l">{t('Équipe', 'チーム')}</th>{shown.map((col) => <th>{col.label}</th>)}</tr></thead>
                   <tbody>
                     {g.rows.map((r) => {
-                      const t = team(r.teamId);
+                      const tm = team(r.teamId);
                       return (
-                        <tr data-team={t.id}>
+                        <tr data-team={tm.id}>
                           <td class:list={['zone', placeTone(c.slug, r.rank, g.rows.length)]}>{r.rank}</td>
-                          <td class="l"><a href={teamUrl(t.id)} class="tn"><TeamLogo team={t} /> {t.name}</a></td>
+                          <td class="l"><a href={teamUrl(tm.id)} class="tn"><TeamLogo team={tm} /> {tm.name}</a></td>
                           {shown.map((col) => <td class:list={[col.key === 'points' && 'pts']}>{r[col.key] ?? ''}</td>)}
                         </tr>
                       );
@@ -92,32 +96,32 @@ const outcomeLabels = (h: string, a: string): [keyof typeof OUTCOMES, string][] 
             </>
           );
         })}
-        <p class="muted small">J joués · G gagnés · N nuls · P perdus · Diff différence de points · Bo points de bonus</p>
+        <p class="muted small">{t('J joués · G gagnés · N nuls · P perdus · Diff différence de points · Bo points de bonus', '試 試合数 · 勝 勝利 · 分 引き分け · 敗 敗戦 · 差 得失点差 · BP ボーナスポイント')}</p>
         <TableauFinal slug={c.slug} groups={standings[c.slug]} />
 
         {rules && (
           <details class="card pad explain">
-            <summary>Comment marche ce classement ?</summary>
+            <summary>{t('Comment marche ce classement ?', '順位表のしくみ')}</summary>
             {rules.intro && <p class="small">{rules.intro}</p>}
-            <h3>Points</h3>
+            <h3>{t('Points', '勝点')}</h3>
             <RulesViz part="points" slug={c.slug} rules={rules} groups={standings[c.slug]} />
             <ul>{rules.points.map((p) => <li>{p}</li>)}</ul>
-            <h3>Bonus</h3>
+            <h3>{t('Bonus', 'ボーナスポイント')}</h3>
             <RulesViz part="bonus" slug={c.slug} rules={rules} groups={standings[c.slug]} />
             <ul>{rules.bonus.map((b) => <li>{b}</li>)}</ul>
-            <p class="small muted">Une équipe peut donc prendre au maximum 5 points par match (victoire + bonus offensif).</p>
-            <h3>Ce que donne chaque place</h3>
+            <p class="small muted">{t('Une équipe peut donc prendre au maximum 5 points par match (victoire + bonus offensif).', 'つまり1試合で得られる勝点は最大5点（勝利＋トライボーナス）。')}</p>
+            <h3>{t('Ce que donne chaque place', '各順位の行き先')}</h3>
             <RulesViz part="places" slug={c.slug} rules={rules} groups={standings[c.slug]} />
-            <ul class="places">{rules.places.map((p) => <li><span class:list={['dot', p.tone]}></span><strong>{p.range}</strong> : {p.label}</li>)}</ul>
-            <h3>Égalités</h3>
+            <ul class="places">{rules.places.map((p) => <li><span class:list={['dot', p.tone]}></span><strong>{p.range}</strong>{t(' : ', '：')}{p.label}</li>)}</ul>
+            <h3>{t('Égalités', '勝点が並んだ場合')}</h3>
             <p class="small">{rules.tiebreak}</p>
           </details>
         )}
 
         {s.matches.length > 0 && (
           <div class="sim" data-sim={c.slug}>
-            <h2>Et si… ? Prochaine journée</h2>
-            <p class="muted small">Choisissez un résultat pour chaque match : le classement se recalcule.</p>
+            <h2>{t('Et si… ? Prochaine journée', 'もしも…？ 次節シミュレーション')}</h2>
+            <p class="muted small">{t('Choisissez un résultat pour chaque match : le classement se recalcule.', '各試合の結果を選ぶと、順位表が再計算されます。')}</p>
             <div class="stack">
               {s.matches.map((m) => (
                 <div class="card pad sim-match" data-home={m.home} data-away={m.away}>
@@ -126,13 +130,13 @@ const outcomeLabels = (h: string, a: string): [keyof typeof OUTCOMES, string][] 
                     <span class="muted small">{m.when}</span>
                     <span class="sim-t r">{team(m.away).name} <TeamLogo team={team(m.away)} /></span>
                   </div>
-                  <select aria-label={`Résultat ${team(m.home).name} - ${team(m.away).name}`}>
+                  <select aria-label={t(`Résultat ${team(m.home).name} - ${team(m.away).name}`, `${team(m.home).name} - ${team(m.away).name} の結果`)}>
                     {outcomeLabels(team(m.home).name, team(m.away).name).map(([k, label]) => <option value={k}>{label}</option>)}
                   </select>
                 </div>
               ))}
             </div>
-            <div class="row" style="margin-top:10px"><button class="btn small sim-reset" type="button">Tout remettre à zéro</button></div>
+            <div class="row" style="margin-top:10px"><button class="btn small sim-reset" type="button">{t('Tout remettre à zéro', 'すべてリセット')}</button></div>
             <div class="sim-result"></div>
           </div>
         )}
@@ -141,23 +145,26 @@ const outcomeLabels = (h: string, a: string): [keyof typeof OUTCOMES, string][] 
   })}
   {worldRanking && (
     <section data-panel="mondial" hidden={comps.length > 0}>
-      <h2>Classement World Rugby</h2>
+      <h2>{t('Classement World Rugby', 'World Rugby 世界ランキング')}</h2>
       <p class="muted small">
-        Classement officiel des sélections masculines{worldRanking.effective && <> au {fmtDate(worldRanking.effective)}</>}.
-        Les points s'échangent à chaque test-match selon l'écart de niveau entre les deux équipes.
+        {L.ja
+          ? <>男子代表の公式ランキング{worldRanking.effective && <>（{fmtDate(worldRanking.effective)}時点）</>}。テストマッチごとに、両チームの実力差に応じてポイントがやり取りされます。</>
+          : <>Classement officiel des sélections masculines{worldRanking.effective && <> au {fmtDate(worldRanking.effective)}</>}.
+        Les points s'échangent à chaque test-match selon l'écart de niveau entre les deux équipes.</>}
       </p>
       <div class="card scroll-x" style="margin-top:10px">
         <table>
-          <thead><tr><th>#</th><th class="l">Équipe</th><th>Points</th><th></th></tr></thead>
+          <thead><tr><th>#</th><th class="l">{t('Équipe', 'チーム')}</th><th>{t('Points', 'ポイント')}</th><th></th></tr></thead>
           <tbody>
             {worldRanking.entries.map((e) => {
-              const t = e.teamId ? team(e.teamId) : null;
+              const tm = e.teamId ? team(e.teamId) : null;
+              const nm = L.nation(e.name, e.nameFr);
               const moved = e.prevPos !== null ? e.prevPos - e.pos : 0;
               const dp = e.prevPts !== null ? Math.round((e.pts - e.prevPts) * 100) / 100 : 0;
               return (
-                <tr data-team={t?.id}>
+                <tr data-team={tm?.id}>
                   <td>{e.pos}</td>
-                  <td class="l">{t ? <a href={teamUrl(t.id)} class="tn"><TeamLogo team={t} /> {e.nameFr}</a> : <span class="tn wr-plain">{e.nameFr}</span>}</td>
+                  <td class="l">{tm ? <a href={teamUrl(tm.id)} class="tn"><TeamLogo team={tm} /> {nm}</a> : <span class="tn wr-plain">{nm}</span>}</td>
                   <td class="pts">{fmtPts(e.pts)}{dp !== 0 && <span class:list={['muted small wr-dp']}> ({dp > 0 ? '+' : ''}{fmtPts(dp)})</span>}</td>
                   <td>{moved > 0 ? <span class="mv up">▲{moved}</span> : moved < 0 ? <span class="mv down">▼{-moved}</span> : ''}</td>
                 </tr>
@@ -166,7 +173,7 @@ const outcomeLabels = (h: string, a: string): [keyof typeof OUTCOMES, string][] 
           </tbody>
         </table>
       </div>
-      <p class="muted small">Entre parenthèses et en flèches : l'évolution depuis la publication précédente. Source : World Rugby.</p>
+      <p class="muted small">{t("Entre parenthèses et en flèches : l'évolution depuis la publication précédente. Source : World Rugby.", 'かっこ内と矢印：前回発表からの変動。出典：World Rugby。')}</p>
     </section>
   )}
   <script type="application/json" id="sim-data" set:html={JSON.stringify(sim)} />
@@ -210,6 +217,7 @@ const outcomeLabels = (h: string, a: string): [keyof typeof OUTCOMES, string][] 
 <script>
   import { getFavorites } from '../scripts/storage';
   import { applyOutcomes, rankOf, type Outcome, type SimRow } from '../lib/standings';
+  import { t } from '../scripts/lang';
 
   type Group = { name: string | null; rows: (SimRow & { name: string; logo: string | null })[] };
   const data = JSON.parse(document.getElementById('sim-data')!.textContent || '{}') as Record<string, { groups: Group[] }>;
@@ -287,7 +295,7 @@ const outcomeLabels = (h: string, a: string): [keyof typeof OUTCOMES, string][] 
         out.innerHTML = '';
         return;
       }
-      let html = '<h3>Classement projeté</h3>';
+      let html = `<h3>${t('Classement projeté', '予想順位')}</h3>`;
       for (const g of data[slug].groups) {
         const before = rankOf(g.rows);
         const after = applyOutcomes(g.rows, results);
@@ -296,7 +304,7 @@ const outcomeLabels = (h: string, a: string): [keyof typeof OUTCOMES, string][] 
         const names = new Map(g.rows.map((r) => [r.teamId, r.name]));
         if (!sorted.some((r) => r.points !== g.rows.find((x) => x.teamId === r.teamId)!.points)) continue;
         if (data[slug].groups.length > 1 && g.name) html += `<p class="muted small" style="margin:10px 0 4px">${esc(g.name.replace(/^Pool/, 'Poule'))}</p>`;
-        html += '<div class="card scroll-x"><table><thead><tr><th>#</th><th style="text-align:left">Équipe</th><th>J</th><th>Pts</th><th></th></tr></thead><tbody>';
+        html += `<div class="card scroll-x"><table><thead><tr><th>#</th><th style="text-align:left">${t('Équipe', 'チーム')}</th><th>${t('J', '試')}</th><th>${t('Pts', '勝点')}</th><th></th></tr></thead><tbody>`;
         for (const r of sorted) {
           const b = before.get(r.teamId)!;
           const a = rank.get(r.teamId)!;
@@ -307,7 +315,7 @@ const outcomeLabels = (h: string, a: string): [keyof typeof OUTCOMES, string][] 
         }
         html += '</tbody></table></div>';
       }
-      html += '<p class="muted small">Égalités départagées à la différence de points actuelle (simplifié).</p>';
+      html += `<p class="muted small">${t('Égalités départagées à la différence de points actuelle (simplifié).', '勝点が並んだ場合は現在の得失点差で判定（簡易版）。')}</p>`;
       out.innerHTML = html;
     }
     box.addEventListener('change', render);

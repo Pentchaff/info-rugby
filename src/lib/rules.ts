@@ -116,6 +116,105 @@ export const RULES: Record<string, Rules> = {
   },
 };
 
+// ---------- Version japonaise des explications ----------
+
+const STANDARD_BONUS_JA = (gap: number, offensive: string) => [
+  `トライボーナス：${offensive}を挙げたチームに勝敗に関係なく+1点。`,
+  `惜敗ボーナス：${gap}点差以内で負けたチームに+1点。`,
+];
+const WDL_JA = ['勝利：4点', '引き分け：2点', '敗戦：0点'];
+const FOUR = '4トライ以上';
+
+/** Mêmes règles que RULES, textes en japonais (les nombres et les couleurs restent ceux de RULES). */
+export const RULES_JA: Record<string, Rules> = {
+  top14: {
+    ...RULES.top14,
+    points: WDL_JA,
+    offensive: '相手より3トライ多く',
+    bonus: [
+      'トライボーナス：相手より3トライ以上多く挙げて勝利したチームに+1点。',
+      '惜敗ボーナス：5点差以内で負けたチームに+1点。',
+    ],
+    places: [
+      { range: '1位 – 2位', label: '準決勝へストレートイン', tone: 'up' },
+      { range: '3位 – 6位', label: 'プレーオフ（3位対6位、4位対5位をホームで開催）', tone: 'up' },
+      { range: '7位 – 12位', label: '残留確定', tone: 'mid' },
+      { range: '13位', label: 'プロD2の決勝進出チームとの入替戦', tone: 'down' },
+      { range: '14位', label: 'プロD2へ降格', tone: 'down' },
+    ],
+    tiebreak: '勝点が並んだ場合：当該チーム同士の対戦成績、得失点差、トライ数…の順。',
+  },
+  'champions-cup': {
+    ...RULES['champions-cup'],
+    points: WDL_JA,
+    offensive: FOUR,
+    bonus: STANDARD_BONUS_JA(7, FOUR),
+    places: [
+      { range: 'プール1位 – 4位', label: 'ラウンド16へ進出（上位チームがホーム）', tone: 'up' },
+      { range: 'プール5位', label: 'チャレンジカップのラウンド16へ', tone: 'mid' },
+      { range: 'プール6位', label: '敗退', tone: 'down' },
+    ],
+    tiebreak: 'プール内で勝点が並んだ場合：直接対決（行われていれば）、得失点差、トライ数の順。',
+  },
+  'challenge-cup': {
+    ...RULES['challenge-cup'],
+    points: WDL_JA,
+    offensive: FOUR,
+    bonus: STANDARD_BONUS_JA(7, FOUR),
+    places: [
+      { range: 'プール1位 – 4位', label: 'ラウンド16へ進出', tone: 'up' },
+      { range: 'プール5位 – 6位', label: '敗退', tone: 'down' },
+    ],
+    tiebreak: 'プール内で勝点が並んだ場合：直接対決、得失点差、トライ数の順。',
+  },
+  'six-nations': {
+    ...RULES['six-nations'],
+    points: WDL_JA,
+    offensive: FOUR,
+    bonus: [...STANDARD_BONUS_JA(7, FOUR), 'グランドスラム（5戦全勝）：+3点。グランドスラム達成チームが必ず1位になるようにするため。'],
+    places: [
+      { range: '1位', label: '優勝', tone: 'up' },
+      { range: '6位', label: '最下位（「木のスプーン」）', tone: 'down' },
+    ],
+    tiebreak: '勝点が並んだ場合：得失点差、トライ数の順。それでも並べば同時優勝。',
+  },
+  'nations-championship': {
+    ...RULES['nations-championship'],
+    points: WDL_JA,
+    offensive: FOUR,
+    bonus: STANDARD_BONUS_JA(7, FOUR),
+    intro:
+      '北半球（シックス・ネーションズの6チーム）と南半球（南アフリカ、ニュージーランド、オーストラリア、アルゼンチン、フィジー、日本）で別々の順位表。各チームはもう一方の半球のチームとだけ対戦し、最後に両半球の同じ順位のチーム同士が順位決定戦を行います。',
+    places: [
+      { range: '1位', label: 'もう一方の半球の1位と決勝', tone: 'up' },
+      { range: '2位 – 6位', label: 'もう一方の半球の同じ順位のチームと順位決定戦（2位対2位、3位対3位…）' },
+    ],
+    tiebreak: '同じ半球内で勝点が並んだ場合：得失点差、トライ数の順。',
+  },
+  'rugby-championship': {
+    ...RULES['rugby-championship'],
+    points: WDL_JA,
+    offensive: FOUR,
+    bonus: STANDARD_BONUS_JA(7, FOUR),
+    places: [{ range: '1位', label: 'ザ・ラグビーチャンピオンシップ優勝', tone: 'up' }],
+    tiebreak: '勝点が並んだ場合：勝利数、得失点差、トライ数の順。',
+  },
+  'coupe-du-monde': {
+    ...RULES['coupe-du-monde'],
+    points: WDL_JA,
+    offensive: FOUR,
+    bonus: STANDARD_BONUS_JA(7, FOUR),
+    places: [
+      { range: 'プール1位 – 2位', label: '準々決勝へ進出', tone: 'up' },
+      { range: 'その他', label: '敗退', tone: 'down' },
+    ],
+    tiebreak: '勝点が並んだ場合：直接対決、得失点差、トライ数の順。',
+  },
+};
+
+/** Règles dans la langue de la page. */
+export const rulesFor = (slug: string, lang: 'fr' | 'ja'): Rules | undefined => (lang === 'ja' ? RULES_JA[slug] ?? RULES[slug] : RULES[slug]);
+
 /** Ton (couleur) de la place `rank` sur `total` pour la compétition, d'après ses règles. */
 export function placeTone(slug: string, rank: number, total: number): 'up' | 'mid' | 'down' | null {
   if (slug === 'top14') return rank <= 6 ? 'up' : rank >= 13 ? 'down' : null;

@@ -2,13 +2,16 @@
 // Fil du match (SPEC §11.1, maquette maquettes/fil-du-match.html) : axe central, domicile à gauche,
 // extérieur à droite, tableau de score collé qui suit le défilement, courbe d'écart au score.
 import TeamLogo from './TeamLogo.astro';
-import { players, playerUrl, positionFr, team, timeParis } from '../lib/data';
+import { players, positionFr } from '../lib/data';
+import { useI18n } from '../lib/i18n';
 import { buildSteps, gapCurve, initials, minuteLabel, shortName, type FilItem, type Side } from '../lib/fil';
 import type { Match, MatchAction } from '../lib/types';
 
 interface Props { match: Match; actions: MatchAction[] }
 const { match: m, actions } = Astro.props;
-const T = { home: team(m.home.teamId), away: team(m.away.teamId) };
+const L = useI18n(Astro);
+const { t, playerUrl } = L;
+const T = { home: L.team(m.home.teamId), away: L.team(m.away.teamId) };
 const finalScore: [number, number] = [m.home.score ?? 0, m.away.score ?? 0];
 const steps = buildSteps(actions, finalScore);
 
@@ -17,19 +20,26 @@ const sheet = new Map([...(m.lineups?.home ?? []), ...(m.lineups?.away ?? [])].m
 const nameOf = (id?: string | null) => (id ? players[id]?.name ?? '?' : '?');
 const short = (id?: string | null) => shortName(nameOf(id));
 const jersey = (id?: string | null) => (id ? sheet.get(id)?.jersey ?? null : null);
-const post = (id?: string | null) => (id ? positionFr(sheet.get(id)?.position ?? players[id]?.position ?? null, jersey(id)) : null);
+const post = (id?: string | null) => (id ? L.pos(positionFr(sheet.get(id)?.position ?? players[id]?.position ?? null, jersey(id))) : null);
 const linked = (id?: string | null) => !!id && !!players[id];
 
 const kindLabel = (it: FilItem) => {
-  if (it.kind === 'try') return `Essai${it.nth === 3 ? ' · triplé !' : it.nth === 2 ? ' · doublé' : ''}`;
-  if (it.kind === 'kick') return ({ penaltyTry: 'Essai de pénalité', penalty: 'Pénalité', drop: 'Drop', conversion: 'Transformation', missedConversion: 'Transformation manquée' } as Record<string, string>)[it.action.type] ?? '';
-  if (it.kind === 'card') return it.action.type === 'red' ? 'Carton rouge' : 'Carton jaune';
-  return it.back ? `Retour à ${it.onField}` : it.pairs.length > 1 ? `${it.pairs.length} changements` : 'Changement';
+  if (it.kind === 'try') return t(`Essai${it.nth === 3 ? ' · triplé !' : it.nth === 2 ? ' · doublé' : ''}`, `トライ${it.nth === 3 ? ' · ハットトリック！' : it.nth === 2 ? ' · 2本目' : ''}`);
+  if (it.kind === 'kick')
+    return (
+      (L.ja
+        ? { penaltyTry: '認定トライ', penalty: 'ペナルティゴール', drop: 'ドロップゴール', conversion: 'コンバージョン', missedConversion: 'コンバージョン失敗' }
+        : { penaltyTry: 'Essai de pénalité', penalty: 'Pénalité', drop: 'Drop', conversion: 'Transformation', missedConversion: 'Transformation manquée' }) as Record<string, string>
+    )[it.action.type] ?? '';
+  if (it.kind === 'card') return it.action.type === 'red' ? t('Carton rouge', 'レッドカード') : t('Carton jaune', 'イエローカード');
+  return it.back ? t(`Retour à ${it.onField}`, `${it.onField}人に復帰`) : it.pairs.length > 1 ? t(`${it.pairs.length} changements`, `${it.pairs.length}人交代`) : t('Changement', '選手交代');
 };
 const cardNote = (it: Extract<FilItem, { kind: 'card' }>) => {
   const t = T[it.side].name;
-  if (it.action.type === 'yellow') return `10 min · ${t} à ${it.onField} jusqu'à la ${it.until}e`;
-  return it.until === null ? `${t} à ${it.onField} jusqu'à la fin` : `${t} à ${it.onField} jusqu'à la ${it.until}e, puis un remplaçant entre`;
+  if (it.action.type === 'yellow') return L.t(`10 min · ${t} à ${it.onField} jusqu'à la ${it.until}e`, `10分間 · ${t}は${it.until}分まで${it.onField}人`);
+  return it.until === null
+    ? L.t(`${t} à ${it.onField} jusqu'à la fin`, `${t}は試合終了まで${it.onField}人`)
+    : L.t(`${t} à ${it.onField} jusqu'à la ${it.until}e, puis un remplaçant entre`, `${t}は${it.until}分まで${it.onField}人、その後は交代選手が入る`);
 };
 
 // Courbe d'écart au score (SVG calculé au build).
@@ -51,19 +61,25 @@ const best = (side: Side) => {
 const leads = { home: best('home'), away: best('away') };
 const ticks = [0, 20, 40, 60, 80].filter((t) => t <= end);
 const sepText = (s: Extract<(typeof steps)[number], { step: 'sep' }>) =>
-  s.label === 'kickoff' ? `Coup d'envoi · ${timeParis(m.date)}` : s.label === 'half' ? `Mi-temps · ${s.score[0]} – ${s.score[1]}` : `Fin du match · ${s.score[0]} – ${s.score[1]}`;
+  s.label === 'kickoff'
+    ? `${t("Coup d'envoi", 'キックオフ')} · ${L.time(m.date)}`
+    : s.label === 'half'
+      ? `${t('Mi-temps', 'ハーフタイム')} · ${s.score[0]} – ${s.score[1]}`
+      : `${t('Fin du match', '試合終了')} · ${s.score[0]} – ${s.score[1]}`;
 const boardLabel = (s: (typeof steps)[number]) =>
-  s.step === 'sep' ? ({ kickoff: "Coup d'envoi", half: 'Mi-temps', end: 'Terminé' } as const)[s.label] : `${minuteLabel(s.item.minute, s.item.added)} · ${s.item.period === 1 ? '1re' : '2e'} mi-temps`;
+  s.step === 'sep'
+    ? { kickoff: t("Coup d'envoi", 'キックオフ'), half: t('Mi-temps', 'ハーフタイム'), end: t('Terminé', '試合終了') }[s.label]
+    : `${minuteLabel(s.item.minute, s.item.added)} · ${s.item.period === 1 ? t('1re mi-temps', '前半') : t('2e mi-temps', '後半')}`;
 const stepScore = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.score : s.item.score);
 const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute : s.item.minute);
 ---
-<section class="fdm" aria-label="Fil du match">
+<section class="fdm" aria-label={t('Fil du match', '試合経過')}>
   <div class="board-wrap">
     <div class="board" aria-live="polite">
       <div class="bt home"><TeamLogo team={T.home} /><span class="nm"><span>{T.home.short}</span><span class="man" data-man="home" hidden></span></span></div>
       <div class="mid">
         <div class="bscore num"><span data-b="home">0</span><span class="dash">–</span><span data-b="away">0</span></div>
-        <div class="bmin" data-b="min">Coup d'envoi</div>
+        <div class="bmin" data-b="min" data-kickoff={t("Coup d'envoi", 'キックオフ')} data-man-label={t('à {n}', '{n}人')}>{t("Coup d'envoi", 'キックオフ')}</div>
       </div>
       <div class="bt away"><span class="nm"><span>{T.away.short}</span><span class="man" data-man="away" hidden></span></span><TeamLogo team={T.away} /></div>
       <div class="prog"><i data-b="prog"></i></div>
@@ -101,25 +117,25 @@ const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute :
           )}
           {it.kind === 'try' && it.conv && (
             it.conv !== 'missed' && it.conv.type === 'conversion'
-              ? <div class="conv"><span class="ok">✓</span><span>Transformé par {it.conv.playerId === it.action.playerId ? 'lui-même' : short(it.conv.playerId)}</span></div>
-              : <div class="conv"><span class="ko">✗</span><span>Non transformé{it.conv !== 'missed' && it.conv.playerId ? <span class="muted"> ({short(it.conv.playerId)})</span> : ''}</span></div>
+              ? <div class="conv"><span class="ok">✓</span><span>{L.ja ? `ゴール成功（${it.conv.playerId === it.action.playerId ? '本人' : short(it.conv.playerId)}）` : `Transformé par ${it.conv.playerId === it.action.playerId ? 'lui-même' : short(it.conv.playerId)}`}</span></div>
+              : <div class="conv"><span class="ko">✗</span><span>{t('Non transformé', 'ゴール失敗')}{it.conv !== 'missed' && it.conv.playerId ? <span class="muted"> ({short(it.conv.playerId)})</span> : ''}</span></div>
           )}
-          {it.kind === 'kick' && it.action.type === 'penaltyTry' && <div class="note">Accordé par l'arbitre, sans transformation à tenter.</div>}
+          {it.kind === 'kick' && it.action.type === 'penaltyTry' && <div class="note">{t("Accordé par l'arbitre, sans transformation à tenter.", 'レフリーが認定。コンバージョンなしで7点。')}</div>}
           {it.kind === 'card' && <div class="note">{cardNote(it)}</div>}
           {it.kind === 'subs' && (
             <ul class="subs">
               {it.pairs.map((p) => (
                 <li>
-                  <span class="sl">{p.on ? <span class="up">↑ Entre</span> : <span class="muted">↓ Sort</span>}</span>
+                  <span class="sl">{p.on ? <span class="up">{t('↑ Entre', '↑ IN')}</span> : <span class="muted">{t('↓ Sort', '↓ OUT')}</span>}</span>
                   <span class="n">{short(p.on ?? p.off)}</span>
-                  {p.on && p.off && <span class="dn">pour {short(p.off)}</span>}
-                  {p.sentOff && <span class="dn">à la place du joueur exclu</span>}
+                  {p.on && p.off && <span class="dn">{t(`pour ${short(p.off)}`, `${short(p.off)}と交代`)}</span>}
+                  {p.sentOff && <span class="dn">{t('à la place du joueur exclu', '退場選手の代わり')}</span>}
                 </li>
               ))}
             </ul>
           )}
           {(it.kind === 'try' || (it.kind === 'kick' && it.points > 0)) && (
-            <div class="after"><span class="sr">Score après l'action :</span><b class="num"><span class:list={[side === 'home' && 'hi']}>{it.score[0]}</span> – <span class:list={[side === 'away' && 'hi']}>{it.score[1]}</span></b><span class="pts num">+{it.points}</span></div>
+            <div class="after"><span class="sr">{t("Score après l'action :", 'このプレー後のスコア：')}</span><b class="num"><span class:list={[side === 'home' && 'hi']}>{it.score[0]}</span> – <span class:list={[side === 'away' && 'hi']}>{it.score[1]}</span></b><span class="pts num">+{it.points}</span></div>
           )}
         </article>
       );
@@ -133,9 +149,11 @@ const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute :
     })}
   </div>
 
-  <h3 class="c-title">Écart au score</h3>
+  <h3 class="c-title">{t('Écart au score', '点差の推移')}</h3>
   <figure class="card pad curve">
-    <svg viewBox={`0 0 ${W} ${H + 16}`} role="img" aria-label={`Écart au score minute par minute. ${leads.home ? `${T.home.name} a mené de ${leads.home[1]} points au plus (${leads.home[0]}e).` : ''} ${leads.away ? `${T.away.name} a mené de ${-leads.away[1]} points au plus (${leads.away[0]}e).` : ''}`}>
+    <svg viewBox={`0 0 ${W} ${H + 16}`} role="img" aria-label={L.ja
+      ? `点差の推移。${leads.home ? `${T.home.name}の最大リード${leads.home[1]}点（${leads.home[0]}分）。` : ''}${leads.away ? `${T.away.name}の最大リード${-leads.away[1]}点（${leads.away[0]}分）。` : ''}`
+      : `Écart au score minute par minute. ${leads.home ? `${T.home.name} a mené de ${leads.home[1]} points au plus (${leads.home[0]}e).` : ''} ${leads.away ? `${T.away.name} a mené de ${-leads.away[1]} points au plus (${leads.away[0]}e).` : ''}`}>
       <defs>
         <clipPath id="c-up"><rect x="0" y="0" width={W} height={y(0)} /></clipPath>
         <clipPath id="c-dn"><rect x="0" y={y(0)} width={W} height={H} /></clipPath>
@@ -146,12 +164,12 @@ const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute :
       <line class="zero" x1={x(0)} x2={x(end)} y1={y(0)} y2={y(0)} />
       <path class="ln" d={path} clip-path="url(#c-up)" style="stroke: var(--c-home)" />
       <path class="ln" d={path} clip-path="url(#c-dn)" style="stroke: var(--c-away)" />
-      <text x={x(0)} y={10} class="lbl">▲ {T.home.short} devant</text>
-      <text x={x(0)} y={H - 2} class="lbl">▼ {T.away.short} devant</text>
+      <text x={x(0)} y={10} class="lbl">▲ {t(`${T.home.short} devant`, `${T.home.short}リード`)}</text>
+      <text x={x(0)} y={H - 2} class="lbl">▼ {t(`${T.away.short} devant`, `${T.away.short}リード`)}</text>
       {([['home', leads.home], ['away', leads.away]] as const).map(([k, p]) => p && (
         <g>
           <circle cx={x(p[0])} cy={y(p[1])} r="4" class:list={['dot', k]} />
-          <text x={x(p[0]) > W - 50 ? x(p[0]) - 7 : x(p[0]) + 7} y={y(p[1]) + (k === 'home' ? -6 : 14)} text-anchor={x(p[0]) > W - 50 ? 'end' : 'start'} class="val">+{Math.abs(p[1])} ({p[0]}e)</text>
+          <text x={x(p[0]) > W - 50 ? x(p[0]) - 7 : x(p[0]) + 7} y={y(p[1]) + (k === 'home' ? -6 : 14)} text-anchor={x(p[0]) > W - 50 ? 'end' : 'start'} class="val">+{Math.abs(p[1])} ({t(`${p[0]}e`, `${p[0]}分`)})</text>
         </g>
       ))}
       {ticks.map((t) => <text x={x(t)} y={H + 14} class="tick" text-anchor="middle">{t}'</text>)}
@@ -311,13 +329,13 @@ const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute :
       const s = steps[Math.max(0, idx)];
       setScore($('home'), idx < 0 ? '0' : s.dataset.h!);
       setScore($('away'), idx < 0 ? '0' : s.dataset.a!);
-      $('min').textContent = idx < 0 ? "Coup d'envoi" : s.dataset.lbl!;
+      $('min').textContent = idx < 0 ? $('min').dataset.kickoff! : s.dataset.lbl!;
       $('prog').style.width = `${Math.min(100, (idx < 0 ? 0 : +s.dataset.min!) / 80 * 100)}%`;
       const on = (s.dataset.on ?? '15,15').split(',').map(Number);
       (['home', 'away'] as const).forEach((side, k) => {
         const tag = root.querySelector<HTMLElement>(`[data-man="${side}"]`)!;
         tag.hidden = idx < 0 || on[k] >= 15;
-        tag.textContent = `à ${on[k]}`;
+        tag.textContent = ($('min').dataset.manLabel ?? 'à {n}').replace('{n}', String(on[k]));
         tag.classList.toggle('r', (s.dataset.dn ?? ',').split(',')[k] === 'r');
       });
     };

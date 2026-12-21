@@ -1,38 +1,64 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { competitionBySlug, meta, teams, url } from '../lib/data';
+import { meta, teams } from '../lib/data';
+import { useI18n } from '../lib/i18n';
 
-const teamNames = Object.fromEntries(Object.values(teams).map((t) => [t.id, t.name]));
-const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'short', timeStyle: 'short' }) : '—');
+const L = useI18n(Astro);
+const { t } = L;
+const teamNames = Object.fromEntries(Object.values(teams).map((x) => [x.id, L.localTeam(x).name]));
+const fmt = L.dateTime;
 ---
-<Layout title="Réglages" active="reglages">
-  <h1>Réglages</h1>
+<Layout title={t('Réglages', '設定')} active="reglages">
+  <h1>{t('Réglages', '設定')}</h1>
 
-  <h2>Mes équipes favorites</h2>
+  <h2>{t('Mes équipes favorites', 'お気に入りチーム')}</h2>
   <section class="card pad">
     <ul id="favs" class="plain"></ul>
-    <p id="favs-empty" class="muted small" style="margin:0">Aucune pour l'instant. Ouvrez la page d'une équipe (depuis un match ou la <a class="link" href={url('recherche/')}>recherche</a>) et touchez « Ajouter aux favoris ».</p>
+    <p id="favs-empty" class="muted small" style="margin:0">{L.ja
+      ? <>まだありません。チームのページ（試合ページや<a class="link" href={L.url('recherche/')}>検索</a>から開けます）で「お気に入りに追加」をタップしてください。</>
+      : <>Aucune pour l'instant. Ouvrez la page d'une équipe (depuis un match ou la <a class="link" href={L.url('recherche/')}>recherche</a>) et touchez « Ajouter aux favoris ».</>}</p>
   </section>
 
-  <h2>Recherche des diffuseurs (facultatif)</h2>
+  <h2>{t('Recherche des diffuseurs (facultatif)', 'フランスでの放送局検索（任意）')}</h2>
   <section class="card pad stack">
-    <p class="small" style="margin-top:0">
-      Sans clé, l'app affiche le diffuseur <em>habituel</em> de chaque compétition. Avec votre clé Google Gemini (gratuite), elle cherche sur Google le diffuseur exact des matchs des 7 prochains jours.
-      La clé reste <strong>uniquement sur ce téléphone</strong> et n'est envoyée qu'à Google.
-    </p>
-    <label class="small muted" for="key">Clé Gemini</label>
+    {L.ja ? (
+      <p class="small" style="margin-top:0">
+        キーがない場合、各大会のフランスでの<em>通常の</em>放送局を表示します。Google Gemini のキー（無料）があれば、今後7日間の試合の正確な放送局を Google で検索します。
+        キーは<strong>この端末にだけ</strong>保存され、Google にのみ送信されます。
+      </p>
+    ) : (
+      <p class="small" style="margin-top:0">
+        Sans clé, l'app affiche le diffuseur <em>habituel</em> de chaque compétition. Avec votre clé Google Gemini (gratuite), elle cherche sur Google le diffuseur exact des matchs des 7 prochains jours.
+        La clé reste <strong>uniquement sur ce téléphone</strong> et n'est envoyée qu'à Google.
+      </p>
+    )}
+    <label class="small muted" for="key">{t('Clé Gemini', 'Gemini キー')}</label>
     <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" />
     <details>
-      <summary class="small">Modèle (avancé)</summary>
+      <summary class="small">{t('Modèle (avancé)', 'モデル（上級者向け）')}</summary>
       <input id="model" type="text" spellcheck="false" style="margin-top:8px" />
     </details>
     <div class="row" style="flex-wrap:wrap">
-      <button class="btn primary" id="save" type="button">Enregistrer et tester</button>
-      <button class="btn danger" id="del" type="button">Supprimer la clé</button>
+      <button class="btn primary" id="save" type="button">{t('Enregistrer et tester', '保存してテスト')}</button>
+      <button class="btn danger" id="del" type="button">{t('Supprimer la clé', 'キーを削除')}</button>
     </div>
     <p id="key-status" class="small" aria-live="polite"></p>
     <details>
-      <summary class="small">Comment obtenir une clé gratuite ?</summary>
+      <summary class="small">{t('Comment obtenir une clé gratuite ?', '無料キーの取得方法')}</summary>
+      {L.ja ? (
+      <ol class="small prose">
+        <li>Google アカウントで <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio → API keys</a> を開きます。</li>
+        <li><strong>Create API key</strong> をタップし、キー（<code>AIza</code> で始まります）をコピーします。</li>
+        <li><strong>保護する</strong>（推奨）：<a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud コンソール → 認証情報</a>でキーを開き、次のように設定します。
+          <ul>
+            <li><em>アプリケーションの制限</em> → <strong>ウェブサイト</strong> → <code>https://pentchaff.github.io/*</code> を追加</li>
+            <li><em>API の制限</em> → <strong>Generative Language API</strong> のみ</li>
+          </ul>
+          こうすれば、キーが他で使われることはありません。
+        </li>
+        <li>上の欄にキーを貼り付けて「保存してテスト」をタップします。</li>
+      </ol>
+      ) : (
       <ol class="small prose">
         <li>Ouvrez <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio → API keys</a> avec votre compte Google.</li>
         <li>Touchez <strong>Create API key</strong>, puis copiez la clé (elle commence par <code>AIza</code>).</li>
@@ -45,36 +71,46 @@ const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString('fr-FR',
         </li>
         <li>Collez la clé ci-dessus et touchez « Enregistrer et tester ».</li>
       </ol>
+      )}
     </details>
-    <button class="btn" id="clear-cache" type="button">Oublier les diffuseurs trouvés</button>
+    <button class="btn" id="clear-cache" type="button">{t('Oublier les diffuseurs trouvés', '検索した放送局を消去')}</button>
   </section>
 
-  <h2>Installer l'app</h2>
+  <h2>{t("Installer l'app", 'アプリとして追加')}</h2>
   <section class="card pad small">
-    <p style="margin-top:0"><strong>iPhone</strong> : dans Safari, bouton Partager → « Sur l'écran d'accueil ».</p>
-    <p style="margin-bottom:0"><strong>Android</strong> : dans Chrome, menu ⋮ → « Ajouter à l'écran d'accueil ».</p>
+    {L.ja ? (
+      <>
+        <p style="margin-top:0"><strong>iPhone</strong>：Safari で共有ボタン →「ホーム画面に追加」。</p>
+        <p style="margin-bottom:0"><strong>Android</strong>：Chrome でメニュー ⋮ →「ホーム画面に追加」。</p>
+      </>
+    ) : (
+      <>
+        <p style="margin-top:0"><strong>iPhone</strong> : dans Safari, bouton Partager → « Sur l'écran d'accueil ».</p>
+        <p style="margin-bottom:0"><strong>Android</strong> : dans Chrome, menu ⋮ → « Ajouter à l'écran d'accueil ».</p>
+      </>
+    )}
   </section>
 
-  <h2>État des données</h2>
+  <h2>{t('État des données', 'データの状態')}</h2>
   <section class="card pad small">
-    <p style="margin-top:0">Dernière mise à jour : <strong>{fmt(meta.updatedAt)}</strong> · dernière collecte complète : {fmt(meta.lastFullAt)}</p>
+    <p style="margin-top:0">{t('Dernière mise à jour', '最終更新')} : <strong>{fmt(meta.updatedAt)}</strong> · {t('dernière collecte complète', '最終完全収集')} : {fmt(meta.lastFullAt)}</p>
     <div class="scroll-x">
       <table>
-        <thead><tr><th>Compétition</th><th>ESPN</th><th>Matchs</th></tr></thead>
+        <thead><tr><th>{t('Compétition', '大会')}</th><th>ESPN</th><th>{t('Matchs', '試合')}</th></tr></thead>
         <tbody>
           {Object.entries(meta.leagues).map(([slug, l]) => (
-            <tr><td>{competitionBySlug.get(slug)?.name ?? slug}</td><td class="muted">{l.espnId} {l.espnName ? `· ${l.espnName}` : ''}</td><td>{l.matches}</td></tr>
+            <tr><td>{L.comp(slug)}</td><td class="muted">{l.espnId} {l.espnName ? `· ${l.espnName}` : ''}</td><td>{l.matches}</td></tr>
           ))}
         </tbody>
       </table>
     </div>
     {meta.errors.length > 0 && (
       <details style="margin-top:10px">
-        <summary>{meta.errors.length} avertissement(s) lors de la dernière collecte</summary>
+        <summary>{t(`${meta.errors.length} avertissement(s) lors de la dernière collecte`, `前回の収集で${meta.errors.length}件の警告`)}</summary>
         <ul class="muted">{meta.errors.map((e) => <li>{e}</li>)}</ul>
       </details>
     )}
-    <p class="muted" style="margin-bottom:0">Sources : ESPN (matchs, joueurs), Wikidata (parcours), chaînes YouTube officielles (résumés).</p>
+    <p class="muted" style="margin-bottom:0">{t('Sources : ESPN (matchs, joueurs), Wikidata (parcours), chaînes YouTube officielles (résumés).', '出典：ESPN（試合・選手）、Wikidata（経歴）、公式 YouTube チャンネル（ハイライト）。')}</p>
   </section>
   <script type="application/json" id="team-names" set:html={JSON.stringify(teamNames)} />
 </Layout>
@@ -91,8 +127,9 @@ const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString('fr-FR',
 <script>
   import { KEYS, get, getFavorites, remove, set, setFavorites } from '../scripts/storage';
   import { DEFAULT_MODEL, testKey } from '../scripts/gemini';
+  import { home, t } from '../scripts/lang';
 
-  const base = document.body.dataset.base ?? '/';
+  const base = home();
   const names = JSON.parse(document.getElementById('team-names')!.textContent || '{}') as Record<string, string>;
   const favList = document.getElementById('favs')!;
   function renderFavs() {
@@ -103,11 +140,11 @@ const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString('fr-FR',
       const a = document.createElement('a');
       a.className = 'link';
       a.href = `${base}equipe/${id}/`;
-      a.textContent = names[id] ?? `Équipe ${id}`;
+      a.textContent = names[id] ?? `${t('Équipe', 'チーム')} ${id}`;
       const b = document.createElement('button');
       b.className = 'btn small';
       b.type = 'button';
-      b.textContent = 'Retirer';
+      b.textContent = t('Retirer', '削除');
       b.onclick = () => {
         const f = getFavorites();
         f.delete(id);
@@ -130,30 +167,30 @@ const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString('fr-FR',
     status.textContent = msg;
     status.className = `small ${cls}`;
   };
-  if (key.value) say('Une clé est enregistrée sur cet appareil.');
+  if (key.value) say(t('Une clé est enregistrée sur cet appareil.', 'この端末にキーが保存されています。'));
 
   document.getElementById('save')!.addEventListener('click', async () => {
     const v = key.value.trim();
-    if (!v) return say('Collez une clé avant d’enregistrer.', 'err');
+    if (!v) return say(t('Collez une clé avant d’enregistrer.', '保存する前にキーを貼り付けてください。'), 'err');
     set(KEYS.apiKey, v);
     set(KEYS.model, model.value.trim() === DEFAULT_MODEL ? '' : model.value.trim());
-    say('Test en cours…');
+    say(t('Test en cours…', 'テスト中…'));
     try {
       await testKey();
-      say('✓ Clé valide. Les diffuseurs seront cherchés à l’ouverture de l’accueil.', 'ok');
+      say(t('✓ Clé valide. Les diffuseurs seront cherchés à l’ouverture de l’accueil.', '✓ 有効なキーです。ホームを開くと放送局を検索します。'), 'ok');
     } catch (e) {
-      say(`✗ La clé ne fonctionne pas : ${(e as Error).message}`, 'err');
+      say(t(`✗ La clé ne fonctionne pas : ${(e as Error).message}`, `✗ キーが使えません：${(e as Error).message}`), 'err');
     }
   });
   document.getElementById('del')!.addEventListener('click', () => {
     remove(KEYS.apiKey);
     key.value = '';
-    say('Clé supprimée de cet appareil.');
+    say(t('Clé supprimée de cet appareil.', 'この端末からキーを削除しました。'));
   });
   document.getElementById('clear-cache')!.addEventListener('click', () => {
     try {
       Object.keys(localStorage).filter((k) => k.startsWith('ir:diff:')).forEach((k) => localStorage.removeItem(k));
-      say('Diffuseurs oubliés : ils seront recherchés à nouveau.');
+      say(t('Diffuseurs oubliés : ils seront recherchés à nouveau.', '放送局の検索結果を消去しました。次回また検索します。'));
     } catch {
       /* stockage indisponible */
     }

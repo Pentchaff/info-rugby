@@ -1,15 +1,17 @@
 ---
 import type { Match } from '../lib/types';
 import TeamLogo from './TeamLogo.astro';
-import { competitionBySlug, dayShortParis, diffusion, liveAttrs, matchUrl, team, timeParis } from '../lib/data';
-import { inStandings, currentRank, ord } from '../lib/stakes';
+import { diffusion, liveAttrs } from '../lib/data';
+import { inStandings, currentRank } from '../lib/stakes';
+import { useI18n } from '../lib/i18n';
 
 interface Props { match: Match; showDate?: boolean; showCompetition?: boolean }
 const { match: m, showDate = false, showCompetition = true } = Astro.props;
-const home = team(m.home.teamId);
-const away = team(m.away.teamId);
+const L = useI18n(Astro);
+const { t, ord } = L;
+const home = L.team(m.home.teamId);
+const away = L.team(m.away.teamId);
 const d = diffusion(m);
-const comp = competitionBySlug.get(m.competition);
 const final = m.status === 'final';
 const upcoming = m.status === 'scheduled' || m.status === 'live'; // Score en direct possible
 const showRanks = m.status === 'scheduled' && inStandings(m);
@@ -18,9 +20,9 @@ const rA = showRanks ? currentRank(m.competition, m.away.teamId) : null;
 const winner = final && m.home.score !== null && m.away.score !== null
   ? (m.home.score > m.away.score ? 'home' : m.away.score > m.home.score ? 'away' : null) : null;
 ---
-<a href={matchUrl(m.id)} class="match card" data-match-id={m.id} data-teams={`${m.home.teamId} ${m.away.teamId}`} data-comp={m.competition} data-date={m.date} {...liveAttrs(m)}>
+<a href={L.matchUrl(m.id)} class="match card" data-match-id={m.id} data-teams={`${m.home.teamId} ${m.away.teamId}`} data-comp={m.competition} data-date={m.date} {...liveAttrs(m)}>
   <div class="meta">
-    {showCompetition && <span class="badge">{comp?.name}</span>}
+    {showCompetition && <span class="badge">{L.comp(m.competition)}</span>}
     {m.round && <span class="muted small">{m.round}</span>}
   </div>
   <div class="body">
@@ -37,23 +39,23 @@ const winner = final && m.home.score !== null && m.away.score !== null
       </div>
     </div>
     <div class="when">
-      {m.status === 'final' && <span class="state">Terminé</span>}
-      {m.status === 'live' && <span class="state live" data-live-clock>En cours</span>}
-      {m.status === 'scheduled' && <span class="state live lv-only" data-live-clock>En cours</span>}
-      {m.status === 'postponed' && <span class="state">Reporté</span>}
-      {m.status === 'canceled' && <span class="state">Annulé</span>}
-      {m.status === 'scheduled' && <span class="time lv-hide">{timeParis(m.date)}</span>}
-      {upcoming && <span class="lv-err">Direct indisponible</span>}
-      {(showDate || final) && <span class="muted small">{dayShortParis(m.date)}</span>}
+      {m.status === 'final' && <span class="state">{t('Terminé', '試合終了')}</span>}
+      {m.status === 'live' && <span class="state live" data-live-clock>{t('En cours', '試合中')}</span>}
+      {m.status === 'scheduled' && <span class="state live lv-only" data-live-clock>{t('En cours', '試合中')}</span>}
+      {m.status === 'postponed' && <span class="state">{t('Reporté', '延期')}</span>}
+      {m.status === 'canceled' && <span class="state">{t('Annulé', '中止')}</span>}
+      {m.status === 'scheduled' && <span class="time lv-hide">{L.time(m.date)}</span>}
+      {upcoming && <span class="lv-err">{t('Direct indisponible', '速報取得不可')}</span>}
+      {(showDate || final) && <span class="muted small">{L.dayShort(m.date)}</span>}
     </div>
   </div>
   {!final && m.status !== 'canceled' && (
     <div class="diff muted small" data-diff-id={m.id} data-source={d.source}>
       <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M3 7h18v11H3zM8 21h8M9 3l3 4 3-4" /></svg>
-      <span class="diff-name">{d.name}</span>
+      {L.ja && <span>フランスでの放送：</span>}<span class="diff-name">{d.name}</span>
     </div>
   )}
-  {final && m.resume && <div class="muted small resume-flag">▶ Résumé disponible</div>}
+  {final && m.resume && <div class="muted small resume-flag">▶ {t('Résumé disponible', 'ハイライトあり')}</div>}
 </a>
 
 <style>

@@ -1,14 +1,22 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { STAT_LABELS, age, cleanTeamLabel, competitionBySlug, dayShortParis, matchById, matchUrl, meta, playerPosition, playerTeams, players, seasonStats, team, teamUrl } from '../../lib/data';
+import { STAT_LABELS, STAT_LABELS_JA, age, cleanTeamLabel, matchById, meta, playerPosition, playerTeams, seasonStats } from '../../lib/data';
+import { playerPaths } from '../../lib/paths';
+import { useI18n } from '../../lib/i18n';
 import type { ParcoursEntry, Player } from '../../lib/types';
-import { METRICS, MIN_MATCHES, compare, formatMetric, highlights, positionPlural, ratios } from '../../lib/playerStats';
+import { METRICS, MIN_MATCHES, compare, formatMetric, highlights, metricText, positionPlural, ratios } from '../../lib/playerStats';
 
 export function getStaticPaths() {
-  return Object.values(players).filter((p) => p.appearances.some((a) => matchById.has(a.matchId))).map((p) => ({ params: { id: p.id }, props: { player: p } }));
+  return playerPaths();
 }
 const { player: p } = Astro.props as { player: Player };
-const { club, nation } = playerTeams(p);
+const L = useI18n(Astro);
+const { t } = L;
+const team = L.team;
+const pt = playerTeams(p);
+const club = pt.club && L.localTeam(pt.club);
+const nation = pt.nation && L.localTeam(pt.nation);
+const statLabel = (k: string) => (L.ja ? STAT_LABELS_JA[k] : STAT_LABELS[k]);
 const a = age(p.birthDate);
 const pos = playerPosition(p);
 const s = seasonStats(p);
@@ -19,21 +27,21 @@ const seasonLabel = meta.season.label || '';
 const thisYear = new Date().getFullYear();
 const all = (p.wikidata?.parcours ?? []).map((e) => {
   const c = cleanTeamLabel(e.team);
-  return { ...e, team: c.name, national: e.national || c.national };
+  return { ...e, team: L.parcoursTeam(c.name), national: e.national || c.national };
 });
 const dated = all.filter((e) => e.start !== null || e.end !== null).sort((a, b) => (a.start ?? a.end ?? 0) - (b.start ?? b.end ?? 0));
 const undated = all.filter((e) => e.start === null && e.end === null);
 // Club actuel absent de Wikidata : on l'ajoute d'après les feuilles de match.
 const words = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length > 3);
 if (club && all.length && !all.some((e) => words(e.team).some((w) => words(`${club.name} ${club.espnName}`).includes(w)))) {
-  undated.push({ team: `${club.name} (club actuel)`, start: null, end: null, national: false });
+  undated.push({ team: t(`${club.name} (club actuel)`, `${club.name}（現所属）`), start: null, end: null, national: false });
 }
 const lanes = { clubs: dated.filter((e) => !e.national), nations: dated.filter((e) => e.national) };
 const minY = Math.min(...dated.map((e) => e.start ?? e.end ?? thisYear), thisYear - 1);
 const maxY = thisYear + 1;
 const span = Math.max(1, maxY - minY);
 const pct = (y: number) => ((y - minY) / span) * 100;
-const fmtSpan = (e: ParcoursEntry) => `${e.start ?? '?'} – ${e.end ?? (e.start ? "auj." : '?')}`;
+const fmtSpan = (e: ParcoursEntry) => `${e.start ?? '?'} – ${e.end ?? (e.start ? t('auj.', '現在') : '?')}`;
 const hasParcours = all.length > 0;
 const currentClub = club?.name ?? team(p.appearances.at(-1)?.teamId ?? '').name;
 
@@ -41,8 +49,8 @@ const apps = p.appearances.filter((x) => matchById.has(x.matchId)).reverse();
 
 // Ratios et comparaison au poste
 const r = ratios(p);
-const cards = METRICS.map((m) => ({ m, v: r[m.key] ?? null, c: compare(p, m, r[m.key] ?? null) })).filter((x) => x.v !== null && !(x.m.onlyNonZero && x.v === 0));
-const brief = highlights(p);
+const cards = METRICS.map((m) => ({ m, v: r[m.key] ?? null, c: compare(p, m, r[m.key] ?? null, L) })).filter((x) => x.v !== null && !(x.m.onlyNonZero && x.v === 0));
+const brief = highlights(p, L);
 const minutesTotal = apps.reduce((t, ap) => t + (ap.minutes ?? 0), 0);
 const kicks = apps.reduce((t, ap) => ({ c: t.c + (ap.conversions ?? 0), p: t.p + (ap.penalties ?? 0), d: t.d + (ap.drops ?? 0) }), { c: 0, p: 0, d: 0 });
 const cardCount = apps.reduce((t, ap) => ({ y: t.y + (ap.yellow ?? 0), r: t.r + (ap.red ?? 0) }), { y: 0, r: 0 });
@@ -53,33 +61,33 @@ const smallSample = apps.length < MIN_MATCHES;
     {p.headshot ? <img class="photo" src={p.headshot} alt="" width="84" height="84" /> : <div class="photo ph">{p.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</div>}
     <div>
       <h1>{p.name}</h1>
-      <p class="muted">{[pos, a !== null ? `${a} ans` : null].filter(Boolean).join(' · ')}</p>
+      <p class="muted">{[L.pos(pos), a !== null ? t(`${a} ans`, `${a}歳`) : null].filter(Boolean).join(' · ')}</p>
       <p class="small">
-        {club && <a class="link" href={teamUrl(club.id)}>{club.name}</a>}
+        {club && <a class="link" href={L.teamUrl(club.id)}>{club.name}</a>}
         {club && nation && ' · '}
-        {nation && <a class="link" href={teamUrl(nation.id)}>{nation.name}</a>}
+        {nation && <a class="link" href={L.teamUrl(nation.id)}>{nation.name}</a>}
       </p>
     </div>
   </section>
 
   {brief.length > 0 && (
     <section class="card pad brief">
-      <p class="badge" style="margin:0 0 6px">En bref</p>
+      <p class="badge" style="margin:0 0 6px">{t('En bref', 'ハイライト')}</p>
       <ul>{brief.map((b) => <li>{b}</li>)}</ul>
     </section>
   )}
 
-  <h2>Parcours</h2>
+  <h2>{t('Parcours', '経歴')}</h2>
   <section class="card pad">
     {!hasParcours && (
       <div class="tl-row">
-        <div class="tl-label"><strong>{currentClub}</strong> <span class="muted">saison {seasonLabel}</span></div>
+        <div class="tl-label"><strong>{currentClub}</strong> <span class="muted">{t(`saison ${seasonLabel}`, `${seasonLabel}シーズン`)}</span></div>
         <div class="track"><span class="bar now" style="left:0;width:100%"></span></div>
       </div>
     )}
     {(['clubs', 'nations'] as const).map((k) => lanes[k].length > 0 && (
       <>
-        <div class="lane-label">{k === 'clubs' ? 'Clubs' : 'Sélections'}</div>
+        <div class="lane-label">{k === 'clubs' ? t('Clubs', 'クラブ') : t('Sélections', '代表')}</div>
         {lanes[k].map((e) => {
           const st = e.start ?? e.end ?? thisYear;
           const en = e.end ?? (e.start ? maxY : st + 1);
@@ -95,60 +103,62 @@ const smallSample = apps.length < MIN_MATCHES;
     {dated.length > 0 && <div class="axis"><span style="left:0">{minY}</span><span style="right:0">{maxY - 1}</span></div>}
     {undated.length > 0 && (
       <>
-        <div class="lane-label">{dated.length ? 'Autres équipes (dates inconnues)' : 'Équipes'}</div>
+        <div class="lane-label">{dated.length ? t('Autres équipes (dates inconnues)', 'その他のチーム（時期不明）') : t('Équipes', 'チーム')}</div>
         <div class="chips wrap">{undated.map((e) => <span class="chip">{e.team}</span>)}</div>
       </>
     )}
-    {p.wikidata?.qid && <p class="muted small src">Source : <a class="link" href={`https://www.wikidata.org/wiki/${p.wikidata.qid}`} target="_blank" rel="noopener">Wikidata</a></p>}
+    {p.wikidata?.qid && <p class="muted small src">{t('Source', '出典')} : <a class="link" href={`https://www.wikidata.org/wiki/${p.wikidata.qid}`} target="_blank" rel="noopener">Wikidata</a></p>}
   </section>
 
-  <h2>Saison {seasonLabel}</h2>
+  <h2>{t(`Saison ${seasonLabel}`, `${seasonLabel}シーズン`)}</h2>
   <section class="tiles">
-    <div class="tile card"><b>{s.matches}</b><span>Matchs</span></div>
-    <div class="tile card"><b>{s.starts}</b><span>Titularisations</span></div>
-    <div class="tile card"><b>{s.tries}</b><span>Essais</span></div>
-    <div class="tile card"><b>{s.points}</b><span>Points</span></div>
-    {minutesTotal > 0 && <div class="tile card"><b>{minutesTotal}</b><span>Minutes jouées</span></div>}
-    {kicks.c + kicks.p + kicks.d > 0 && <div class="tile card"><b>{kicks.c} / {kicks.p}{kicks.d ? ` / ${kicks.d}` : ''}</b><span>Transfo. / pénalités{kicks.d ? ' / drops' : ''}</span></div>}
-    {cardCount.y + cardCount.r > 0 && <div class="tile card"><b>{cardCount.y ? `${cardCount.y} 🟨` : ''} {cardCount.r ? `${cardCount.r} 🟥` : ''}</b><span>Cartons</span></div>}
-    {advanced.map(([k, v]) => <div class="tile card"><b>{Math.round(v)}</b><span>{STAT_LABELS[k]}</span></div>)}
+    <div class="tile card"><b>{s.matches}</b><span>{t('Matchs', '試合')}</span></div>
+    <div class="tile card"><b>{s.starts}</b><span>{t('Titularisations', '先発')}</span></div>
+    <div class="tile card"><b>{s.tries}</b><span>{t('Essais', 'トライ')}</span></div>
+    <div class="tile card"><b>{s.points}</b><span>{t('Points', '得点')}</span></div>
+    {minutesTotal > 0 && <div class="tile card"><b>{minutesTotal}</b><span>{t('Minutes jouées', '出場時間（分）')}</span></div>}
+    {kicks.c + kicks.p + kicks.d > 0 && <div class="tile card"><b>{kicks.c} / {kicks.p}{kicks.d ? ` / ${kicks.d}` : ''}</b><span>{t(`Transfo. / pénalités${kicks.d ? ' / drops' : ''}`, `ゴール / PG${kicks.d ? ' / DG' : ''}`)}</span></div>}
+    {cardCount.y + cardCount.r > 0 && <div class="tile card"><b>{cardCount.y ? `${cardCount.y} 🟨` : ''} {cardCount.r ? `${cardCount.r} 🟥` : ''}</b><span>{t('Cartons', 'カード')}</span></div>}
+    {advanced.map(([k, v]) => <div class="tile card"><b>{Math.round(v)}</b><span>{statLabel(k)}</span></div>)}
   </section>
 
   {cards.length > 0 && (
     <>
-      <h2>Ratios et comparaison</h2>
+      <h2>{t('Ratios et comparaison', 'スタッツ比較')}</h2>
       <p class="muted small">
-        {pos ? `Comparé aux ${positionPlural(pos)} ayant joué au moins ${MIN_MATCHES} matchs cette saison, toutes compétitions suivies confondues.` : 'Poste inconnu : pas de comparaison possible.'}
-        {smallSample && ' Moins de 3 matchs joués : à prendre avec prudence.'}
+        {pos
+          ? t(`Comparé aux ${positionPlural(pos)} ayant joué au moins ${MIN_MATCHES} matchs cette saison, toutes compétitions suivies confondues.`, `今シーズン${MIN_MATCHES}試合以上出場した${positionPlural(pos, L)}の選手と比較（対象の全大会）。`)
+          : t('Poste inconnu : pas de comparaison possible.', 'ポジション不明のため比較できません。')}
+        {smallSample && t(' Moins de 3 matchs joués : à prendre avec prudence.', ' 出場3試合未満のため参考値です。')}
       </p>
       <section class="ratios">
         {cards.map(({ m, v, c }) => (
           <div class="ratio card">
             <div class="r-top">
-              <span class="r-label">{m.label}</span>
-              <b class="r-val">{formatMetric(m, v!)}</b>
+              <span class="r-label">{metricText(m, L).label}</span>
+              <b class="r-val">{formatMetric(m, v!, L)}</b>
             </div>
             {c ? (
               <>
                 <p class:list={['so', c.tone]}>{c.sentence}</p>
-                <div class="scale" title={`${c.rank}e sur ${c.of}`}>
-                  <span class="avg" style={`left:${100 - ((c.avgRank - 1) / Math.max(1, c.of - 1)) * 100}%`} title="Moyenne du poste"></span>
+                <div class="scale" title={t(`${c.rank}e sur ${c.of}`, `${c.of}人中${c.rank}位`)}>
+                  <span class="avg" style={`left:${100 - ((c.avgRank - 1) / Math.max(1, c.of - 1)) * 100}%`} title={t('Moyenne du poste', 'ポジション平均')}></span>
                   <span class:list={['pt', c.tone]} style={`left:${Math.max(2, Math.min(98, 100 - ((c.rank - 1) / Math.max(1, c.of - 1)) * 100))}%`}></span>
                 </div>
-                <p class="muted r-rank">{c.rank === 1 ? '1er' : `${c.rank}e`} sur {c.of} · moyenne {formatMetric(m, c.avg)} (trait) · à droite = meilleur</p>
+                <p class="muted r-rank">{t(`${c.rank === 1 ? '1er' : `${c.rank}e`} sur ${c.of} · moyenne ${formatMetric(m, c.avg)} (trait) · à droite = meilleur`, `${c.of}人中${c.rank}位 · 平均 ${formatMetric(m, c.avg, L)}（縦線） · 右ほど良い`)}</p>
               </>
-            ) : <p class="muted so">Pas assez de joueurs à ce poste pour comparer.</p>}
-            <details><summary class="muted">Comment c'est calculé ?</summary><p class="muted">{m.help}</p></details>
+            ) : <p class="muted so">{t('Pas assez de joueurs à ce poste pour comparer.', 'このポジションの比較対象が足りません。')}</p>}
+            <details><summary class="muted">{t("Comment c'est calculé ?", '計算方法')}</summary><p class="muted">{metricText(m, L).help}</p></details>
           </div>
         ))}
       </section>
     </>
   )}
 
-  <h2>Matchs de la saison</h2>
+  <h2>{t('Matchs de la saison', '今シーズンの試合')}</h2>
   <section class="card scroll-x">
     <table>
-      <thead><tr><th>Match</th><th>Rôle</th><th>Min</th><th>Essais</th><th>Pts</th></tr></thead>
+      <thead><tr><th>{t('Match', '試合')}</th><th>{t('Rôle', '起用')}</th><th>{t('Min', '分')}</th><th>{t('Essais', 'T')}</th><th>{t('Pts', '得点')}</th></tr></thead>
       <tbody>
         {apps.map((ap) => {
           const m = matchById.get(ap.matchId);
@@ -157,10 +167,10 @@ const smallSample = apps.length < MIN_MATCHES;
           return (
             <tr>
               <td>
-                <a class="link" href={matchUrl(m.id)}>{m.home.teamId === ap.teamId ? 'vs' : '@'} {opp.name}</a>
-                <div class="muted small">{dayShortParis(m.date)} · {competitionBySlug.get(m.competition)?.name} · {m.home.score}-{m.away.score}</div>
+                <a class="link" href={L.matchUrl(m.id)}>{m.home.teamId === ap.teamId ? 'vs' : '@'} {opp.name}</a>
+                <div class="muted small">{L.dayShort(m.date)} · {L.comp(m.competition)} · {m.home.score}-{m.away.score}</div>
               </td>
-              <td class="muted">{ap.starter ? `Titulaire${ap.jersey ? ` (${ap.jersey})` : ''}` : 'Remplaçant'}</td>
+              <td class="muted">{ap.starter ? t(`Titulaire${ap.jersey ? ` (${ap.jersey})` : ''}`, `先発${ap.jersey ? `（${ap.jersey}）` : ''}`) : t('Remplaçant', '途中出場')}</td>
               <td class="muted">{typeof ap.minutes === 'number' ? `${ap.minutes}'` : ''}</td>
               <td>{ap.tries || ''}</td>
               <td>{ap.points || ''}{ap.yellow ? ' 🟨' : ''}{ap.red ? ' 🟥' : ''}</td>

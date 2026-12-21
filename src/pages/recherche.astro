@@ -1,23 +1,28 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { url } from '../lib/data';
+import { useI18n } from '../lib/i18n';
+
+const L = useI18n(Astro);
+const { t } = L;
 ---
-<Layout title="Recherche" active="recherche">
-  <h1>Recherche</h1>
-  <input type="search" id="q" placeholder="Joueur ou équipe…" autocomplete="off" enterkeyhint="search" data-index={url('recherche-index.json')} data-base={url('')} />
+<Layout title={t('Recherche', '検索')} active="recherche">
+  <h1>{t('Recherche', '検索')}</h1>
+  <input type="search" id="q" placeholder={t('Joueur ou équipe…', '選手名またはチーム名…')} autocomplete="off" enterkeyhint="search" data-index={L.url('recherche-index.json')} data-base={L.url('')} />
   <ul id="results" class="results card" hidden></ul>
-  <p class="empty" id="hint">Tapez au moins 2 lettres.</p>
+  <p class="empty" id="hint">{t('Tapez au moins 2 lettres.', '2文字以上入力してください。')}</p>
 </Layout>
 
 <style>
   #q { margin-top: 10px; font-size: 1rem; }
   .results { list-style: none; padding: 0; margin: 12px 0 0; }
-  .results li + li { border-top: 1px solid var(--border); }
-  .results a { display: flex; justify-content: space-between; gap: 10px; padding: 11px 14px; }
-  .results .k { font-size: .72rem; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+  .results :global(li + li) { border-top: 1px solid var(--border); }
+  .results :global(a) { display: flex; justify-content: space-between; gap: 10px; padding: 11px 14px; }
+  .results :global(.k) { font-size: .72rem; font-weight: 700; color: var(--accent); text-transform: uppercase; }
 </style>
 
 <script>
+  import { t } from '../scripts/lang';
+
   type Item = { k: 'e' | 'j'; id: string; n: string; a?: string; s: string };
   const q = document.getElementById('q') as HTMLInputElement;
   const list = document.getElementById('results')!;
@@ -38,7 +43,7 @@ import { url } from '../lib/data';
     if (v.length < 2) {
       list.hidden = true;
       hint.hidden = false;
-      hint.textContent = 'Tapez au moins 2 lettres.';
+      hint.textContent = t('Tapez au moins 2 lettres.', '2文字以上入力してください。');
       return;
     }
     const words = v.split(/\s+/);
@@ -49,11 +54,11 @@ import { url } from '../lib/data';
       .slice(0, 40);
     const base = q.dataset.base!;
     list.innerHTML = found
-      .map((i) => `<li><a href="${base}${i.k === 'e' ? 'equipe' : 'joueur'}/${i.id}/"><span><strong>${esc(i.n)}</strong><br><span class="muted small">${esc(i.s)}</span></span><span class="k">${i.k === 'e' ? 'Équipe' : 'Joueur'}</span></a></li>`)
+      .map((i) => `<li><a href="${base}${i.k === 'e' ? 'equipe' : 'joueur'}/${i.id}/"><span><strong>${esc(i.n)}</strong><br><span class="muted small">${esc(i.s)}</span></span><span class="k">${i.k === 'e' ? t('Équipe', 'チーム') : t('Joueur', '選手')}</span></a></li>`)
       .join('');
     list.hidden = found.length === 0;
     hint.hidden = found.length > 0;
-    hint.textContent = 'Aucun résultat.';
+    hint.textContent = t('Aucun résultat.', '見つかりませんでした。');
   }
   q.addEventListener('input', run);
   q.focus();

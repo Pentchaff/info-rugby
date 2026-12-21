@@ -1,6 +1,7 @@
 // Avancement d'une Compétition : journées jouées, journée en cours, et matchs prévus au calendrier pour chacune.
 import { matches } from './data';
 import type { Match, StandingGroup } from './types';
+import { i18n, type I18n } from './i18n';
 
 export interface Journee {
   n: number;
@@ -31,7 +32,8 @@ function clusters(list: Match[]): Match[][] {
   return out;
 }
 
-export function progressFor(slug: string, groups: StandingGroup[]): Progress | null {
+export function progressFor(slug: string, groups: StandingGroup[], L: I18n = i18n('fr')): Progress | null {
+  const { t } = L;
   const rows = groups.flatMap((g) => g.rows);
   if (!rows.length) return null;
   const ids = new Set(rows.map((r) => r.teamId));
@@ -67,11 +69,11 @@ export function progressFor(slug: string, groups: StandingGroup[]): Progress | n
   const label =
     min === max
       ? max === 0
-        ? `Journée 1 sur ${total} à venir`
+        ? t(`Journée 1 sur ${total} à venir`, `全${total}節 · 第1節はこれから`)
         : max >= total
-          ? `Saison régulière terminée (${total} journées)`
-          : `Après la journée ${max} sur ${total}`
-      : `Journée ${max} sur ${total} · en cours`;
+          ? t(`Saison régulière terminée (${total} journées)`, `レギュラーシーズン終了（全${total}節）`)
+          : t(`Après la journée ${max} sur ${total}`, `全${total}節中 第${max}節まで終了`)
+      : t(`Journée ${max} sur ${total} · en cours`, `全${total}節中 第${max}節 · 開催中`);
   const focus = min === max ? Math.min(max + 1, total) : max;
   return { total, focus, label, journees };
 }

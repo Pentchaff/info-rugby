@@ -1,5 +1,6 @@
 // Enjeu au classement d'un match à venir : place des deux équipes selon le résultat.
-import { competitionBySlug, standings, team } from './data';
+import { competitionBySlug, standings } from './data';
+import { i18n, type I18n } from './i18n';
 import { applyOutcomes, rankOf, type Outcome } from './standings';
 import type { Match, StandingGroup } from './types';
 
@@ -37,32 +38,35 @@ export interface Stakes {
   rows: { outcome: Outcome; label: string; home: number; away: number }[];
 }
 
-export function matchStakes(m: Match): Stakes | null {
+export function matchStakes(m: Match, L: I18n = i18n('fr')): Stakes | null {
+  const { t } = L;
   if (m.status !== 'scheduled') return null;
   if (!inStandings(m)) return null;
   const gH = groupFor(m.competition, m.home.teamId)!;
   const gA = groupFor(m.competition, m.away.teamId)!;
   if ([gH, gA].some((g) => g.rows.some((r) => r.points === null))) return null;
-  const home = team(m.home.teamId);
-  const away = team(m.away.teamId);
+  const home = L.team(m.home.teamId);
+  const away = L.team(m.away.teamId);
   const baseOf = (g: StandingGroup) => g.rows.map((r) => ({ teamId: r.teamId, points: r.points ?? 0, diff: r.diff ?? 0, played: r.played ?? 0 }));
   const baseH = baseOf(gH);
   const baseA = gA === gH ? baseH : baseOf(gA);
   const scen: { outcome: Outcome; label: string }[] = [
-    { outcome: 'homeBonus', label: `${home.name} gagne avec le bonus offensif` },
-    { outcome: 'home', label: `${home.name} gagne` },
-    { outcome: 'homeClose', label: `${home.name} gagne, ${away.name} prend le bonus défensif` },
-    { outcome: 'draw', label: 'Match nul' },
-    { outcome: 'awayClose', label: `${away.name} gagne, ${home.name} prend le bonus défensif` },
-    { outcome: 'away', label: `${away.name} gagne` },
-    { outcome: 'awayBonus', label: `${away.name} gagne avec le bonus offensif` },
+    { outcome: 'homeBonus', label: t(`${home.name} gagne avec le bonus offensif`, `${home.name}がトライボーナス付きで勝利`) },
+    { outcome: 'home', label: t(`${home.name} gagne`, `${home.name}が勝利`) },
+    { outcome: 'homeClose', label: t(`${home.name} gagne, ${away.name} prend le bonus défensif`, `${home.name}が勝利、${away.name}は惜敗ボーナス`) },
+    { outcome: 'draw', label: t('Match nul', '引き分け') },
+    { outcome: 'awayClose', label: t(`${away.name} gagne, ${home.name} prend le bonus défensif`, `${away.name}が勝利、${home.name}は惜敗ボーナス`) },
+    { outcome: 'away', label: t(`${away.name} gagne`, `${away.name}が勝利`) },
+    { outcome: 'awayBonus', label: t(`${away.name} gagne avec le bonus offensif`, `${away.name}がトライボーナス付きで勝利`) },
   ];
   const several = (standings[m.competition]?.length ?? 0) > 1;
-  const pool = (n: string | null) => (n ?? '').toLowerCase().replace('pool', 'poule');
+  const pool = (n: string | null) => (L.ja ? L.group(n) : (n ?? '').toLowerCase().replace('pool', 'poule'));
   return {
     now: { home: rankOf(baseH).get(home.id)!, away: rankOf(baseA).get(away.id)! },
     total: baseH.length,
-    scope: gH !== gA ? `de chaque équipe dans son classement (${pool(gH.name)} pour ${home.name}, ${pool(gA.name)} pour ${away.name})` : several && gH.name ? `dans la ${pool(gH.name)}` : null,
+    scope: gH !== gA
+      ? t(`de chaque équipe dans son classement (${pool(gH.name)} pour ${home.name}, ${pool(gA.name)} pour ${away.name})`, `（各チームの所属グループ内：${home.name}は${pool(gH.name)}、${away.name}は${pool(gA.name)}）`)
+      : several && gH.name ? t(`dans la ${pool(gH.name)}`, `（${pool(gH.name)}内）`) : null,
     rows: scen.map((sc) => {
       const res = [{ home: home.id, away: away.id, outcome: sc.outcome }];
       return { ...sc, home: rankOf(applyOutcomes(baseH, res)).get(home.id)!, away: rankOf(applyOutcomes(baseA, res)).get(away.id)! };
