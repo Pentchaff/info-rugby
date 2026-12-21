@@ -1,6 +1,7 @@
 // Ratios des joueurs et comparaison à la moyenne du même poste (« so-what »).
 import { matchById, playerPosition, players } from './data';
 import type { Player } from './types';
+import { i18n, type I18n } from './i18n';
 
 export const MIN_MATCHES = 3; // échantillon minimal pour entrer dans la moyenne du poste
 
@@ -28,6 +29,20 @@ export const METRICS: MetricDef[] = [
   { key: 'winRate', label: 'Victoires quand il joue', decimals: 0, higherIsBetter: true, format: pct, help: "Pourcentage de matchs gagnés par son équipe quand il est sur le terrain." },
   { key: 'cardsPer80', label: 'Cartons par 80 min', decimals: 2, higherIsBetter: false, help: 'Cartons jaunes et rouges, ramenés à un match complet. Plus bas, c’est mieux.' },
 ];
+
+/** Libellés et explications japonais des ratios (clé : MetricDef.key). */
+const METRICS_JA: Record<string, { label: string; help: string }> = {
+  minutesPerMatch: { label: '1試合あたりの出場時間', help: '交代記録から算出した平均出場時間。' },
+  triesPer80: { label: '80分あたりのトライ', help: 'トライ数をフル出場1試合分に換算：先発と控えを同じ出場時間で比較できます。' },
+  pointsPerMatch: { label: '1試合あたりの得点', help: 'トライ、コンバージョン、ペナルティゴール、ドロップゴールの合計。' },
+  kickPointsPerMatch: { label: '1試合あたりのキック得点', help: 'コンバージョン（2点）、ペナルティゴール（3点）、ドロップゴール（3点）。同じポジションのキッカーだけと比較。' },
+  teamTryShare: { label: 'チームのトライに占める割合', help: '出場した試合で、チームのトライのうち本人が挙げた割合。' },
+  startRate: { label: '先発率', help: '出場試合のうち先発した割合。' },
+  winRate: { label: '出場時の勝率', help: '本人が出場した試合でのチームの勝率。' },
+  cardsPer80: { label: '80分あたりのカード', help: 'イエローカードとレッドカードをフル出場1試合分に換算。少ないほど良い。' },
+};
+/** Ratio avec son libellé et son explication dans la langue de la page. */
+export const metricText = (m: MetricDef, L: I18n) => (L.ja ? METRICS_JA[m.key] ?? m : m);
 
 export type Ratios = Record<string, number | null>;
 
@@ -80,7 +95,7 @@ const PLURAL: Record<string, string> = {
   '3e ligne centre': 'troisièmes lignes centre', 'Demi de mêlée': 'demis de mêlée', "Demi d'ouverture": "demis d'ouverture",
   Centre: 'centres', Ailier: 'ailiers', Arrière: 'arrières',
 };
-export const positionPlural = (pos: string) => PLURAL[pos] ?? pos.toLowerCase();
+export const positionPlural = (pos: string, L: I18n = i18n('fr')) => (L.ja ? L.pos(pos) ?? pos : PLURAL[pos] ?? pos.toLowerCase());
 
 interface Pool {
   values: Record<string, number[]>; // trié décroissant
@@ -121,7 +136,8 @@ export interface Comparison {
   tone: 'good' | 'bad' | 'neutral';
 }
 
-export function compare(p: Player, metric: MetricDef, value: number | null): Comparison | null {
+export function compare(p: Player, metric: MetricDef, value: number | null, L: I18n = i18n('fr')): Comparison | null {
+  const { t } = L;
   const pos = playerPosition(p);
   if (value === null || !pos) return null;
   if (metric.onlyNonZero && value === 0) return null;
@@ -132,44 +148,52 @@ export function compare(p: Player, metric: MetricDef, value: number | null): Com
   const better = (a: number, b: number) => (metric.higherIsBetter ? a > b : a < b);
   const rank = 1 + arr.filter((v) => better(v, value)).length;
   const avgRank = 1 + arr.filter((v) => better(v, avg)).length;
-  const who = positionPlural(pos);
+  const who = positionPlural(pos, L);
   let sentence: string;
   let delta = 0;
   if (!metric.higherIsBetter && value === 0 && avg > 0) {
-    sentence = `aucun, contre ${formatMetric(metric, avg)} en moyenne chez les ${who}`;
+    sentence = t(`aucun, contre ${formatMetric(metric, avg, L)} en moyenne chez les ${who}`, `0（${who}の平均は${formatMetric(metric, avg, L)}）`);
     delta = -1;
   } else if (avg === 0) {
-    sentence = value === 0 ? `comme la plupart des ${who}` : `alors que la moyenne des ${who} est à 0`;
+    sentence = value === 0 ? t(`comme la plupart des ${who}`, `${who}の大半と同じ`) : t(`alors que la moyenne des ${who} est à 0`, `${who}の平均は0`);
   } else {
     delta = (value - avg) / avg;
     const ratio = value / avg;
-    if (Math.abs(delta) < 0.1) sentence = `dans la moyenne des ${who}`;
-    else if (ratio >= 2) sentence = `${ratio.toFixed(1).replace('.', ',')}× la moyenne des ${who}`;
-    else sentence = `${delta > 0 ? '+' : '−'}${Math.round(Math.abs(delta) * 100)} % vs la moyenne des ${who}`;
+    if (Math.abs(delta) < 0.1) sentence = t(`dans la moyenne des ${who}`, `${who}の平均並み`);
+    else if (ratio >= 2) sentence = t(`${ratio.toFixed(1).replace('.', ',')}× la moyenne des ${who}`, `${who}の平均の${ratio.toFixed(1)}倍`);
+    else sentence = t(`${delta > 0 ? '+' : '−'}${Math.round(Math.abs(delta) * 100)} % vs la moyenne des ${who}`, `${who}の平均比 ${delta > 0 ? '+' : '−'}${Math.round(Math.abs(delta) * 100)}%`);
   }
   const goodSide = metric.higherIsBetter ? delta > 0 : delta < 0;
   const tone = Math.abs(delta) < 0.1 && avg !== 0 ? 'neutral' : goodSide || (avg === 0 && value > 0 && metric.higherIsBetter) ? 'good' : 'bad';
   return { value, avg, delta, rank, of: arr.length, avgRank, sentence, tone };
 }
 
-export function formatMetric(m: MetricDef, v: number): string {
-  if (m.format) return m.format(v);
+export function formatMetric(m: MetricDef, v: number, L: I18n = i18n('fr')): string {
+  if (m.format) return L.ja ? m.format(v).replace(' %', '%') : m.format(v);
+  if (L.ja) return v.toFixed(m.decimals) + (m.unit === 'min' ? '分' : m.unit ?? '');
   return v.toFixed(m.decimals).replace('.', ',') + (m.unit ? ` ${m.unit}` : '');
 }
 
 /** Résumé « En bref » : les 2 points forts les plus marquants vs le poste. */
-export function highlights(p: Player): string[] {
+export function highlights(p: Player, L: I18n = i18n('fr')): string[] {
   const r = ratios(p);
   const pos = playerPosition(p);
   if (!pos || p.appearances.filter((a) => matchById.has(a.matchId)).length < MIN_MATCHES) return [];
   const out: { score: number; text: string }[] = [];
   for (const m of METRICS) {
-    const c = compare(p, m, r[m.key] ?? null);
+    const c = compare(p, m, r[m.key] ?? null, L);
     if (!c || c.tone !== 'good' || c.of < 8 || !m.higherIsBetter) continue;
     const top = c.rank / c.of;
     if (top > 0.25 && Math.abs(c.delta) < 0.4) continue;
+    const score = Math.abs(c.delta) + (1 - top);
+    if (L.ja) {
+      const who = positionPlural(pos, L);
+      const place = c.rank <= 3 ? `${who}${c.of}人中${c.rank}位` : `${who}の上位${Math.max(1, Math.round(top * 100))}%`;
+      out.push({ score, text: `${metricText(m, L).label}：${formatMetric(m, c.value, L)}、${c.sentence}（${place}）。` });
+      continue;
+    }
     const place = c.rank <= 3 ? `${c.rank === 1 ? '1er' : `${c.rank}e`} sur ${c.of} ${positionPlural(pos)}` : `top ${Math.max(1, Math.round(top * 100))} % des ${positionPlural(pos)}`;
-    out.push({ score: Math.abs(c.delta) + (1 - top), text: `${m.label} : ${formatMetric(m, c.value)}, ${c.sentence.replace(/ des .*$/, '')} (${place}).` });
+    out.push({ score, text: `${m.label} : ${formatMetric(m, c.value)}, ${c.sentence.replace(/ des .*$/, '')} (${place}).` });
   }
   return out.sort((a, b) => b.score - a.score).slice(0, 2).map((x) => x.text);
 }

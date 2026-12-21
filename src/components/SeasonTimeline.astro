@@ -1,18 +1,22 @@
 ---
 // Avancement de la Compétition : « Journée 4 sur 6 », frise animée des journées, et matchs prévus de la journée choisie.
 import TeamLogo from './TeamLogo.astro';
-import { liveAttrs, matchUrl, team, timeParis } from '../lib/data';
+import { liveAttrs } from '../lib/data';
+import { useI18n } from '../lib/i18n';
 import { hasTableauFinal } from '../lib/finals';
 import { progressFor } from '../lib/journees';
 import type { StandingGroup } from '../lib/types';
 
 interface Props { slug: string; groups: StandingGroup[] }
 const { slug, groups } = Astro.props;
-const p = progressFor(slug, groups);
+const L = useI18n(Astro);
+const { t } = L;
+const team = L.team;
+const p = progressFor(slug, groups, L);
 const finals = hasTableauFinal(slug, groups);
 
-const fMonth = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', month: 'short' });
-const fDay = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short' });
+const fMonth = L.format({ month: 'short' });
+const fDay = L.format({ day: 'numeric', month: 'short' });
 const month = (iso: string | null) => (iso ? fMonth.format(new Date(iso)).replace('.', '') : null);
 // Peu de journées : la date sous chaque case. Beaucoup (Top 14) : seulement le mois, au changement de mois.
 const few = (p?.total ?? 0) <= 8;
@@ -26,15 +30,15 @@ const under = p
 // Position des étiquettes sous la frise (en % de la largeur), alignées à droite en fin de frise pour ne pas déborder.
 const cells = (p?.total ?? 0) + (finals ? 1 : 0);
 const labelStyle = (i: number) => (i / cells > 0.8 ? `right:${((cells - i - 1) / cells) * 100}%;text-align:right` : `left:${(i / cells) * 100}%`);
-const fWd = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric' });
+const fWd = L.format({ weekday: 'short', day: 'numeric' });
 // ESPN met minuit UTC quand l'heure du coup d'envoi n'est pas encore fixée.
-const kickoff = (iso: string) => (/T00:00(:00(\.000)?)?Z$/.test(iso) ? 'à fixer' : timeParis(iso));
-const stateLabel = { done: 'jouée', live: 'en cours', next: 'prochaine', todo: 'à venir' } as const;
+const kickoff = (iso: string) => (/T00:00(:00(\.000)?)?Z$/.test(iso) ? t('à fixer', '時刻未定') : L.time(iso));
+const stateLabel = L.ja ? ({ done: '終了', live: '開催中', next: '次節', todo: '未開催' } as const) : ({ done: 'jouée', live: 'en cours', next: 'prochaine', todo: 'à venir' } as const);
 ---
 {p && (
   <section class="tl" data-tl data-anim style={`--n:${p.total + (finals ? 1 : 0)}`}>
     <p class="count"><strong>{p.label}</strong></p>
-    <div class="frise" role="tablist" aria-label="Journées">
+    <div class="frise" role="tablist" aria-label={t('Journées', '節')}>
       {p.journees.map((j, i) => (
         <button
           type="button"
@@ -42,36 +46,36 @@ const stateLabel = { done: 'jouée', live: 'en cours', next: 'prochaine', todo: 
           class:list={['j', j.state, j.n === p.focus && 'sel']}
           data-j={j.n}
           aria-selected={j.n === p.focus ? 'true' : 'false'}
-          aria-label={`Journée ${j.n}, ${stateLabel[j.state]}`}
+          aria-label={t(`Journée ${j.n}, ${stateLabel[j.state]}`, `第${j.n}節、${stateLabel[j.state]}`)}
           style={`--i:${i}`}
         >
           {few && <span class="jn">{j.n}</span>}
         </button>
       ))}
-      {finals && <a class="j finals" href={`#tf-${slug}`} style={`--i:${p.total}`} aria-label="Phases finales : voir le Tableau final">★</a>}
+      {finals && <a class="j finals" href={`#tf-${slug}`} style={`--i:${p.total}`} aria-label={t('Phases finales : voir le Tableau final', '決勝トーナメントを見る')}>★</a>}
     </div>
     <div class="under" aria-hidden="true">
       {under.map((u, i) => u && <span style={labelStyle(i)}>{u}</span>)}
-      {finals && few && <span class="fin" style={labelStyle(cells - 1)}>Finales</span>}
+      {finals && few && <span class="fin" style={labelStyle(cells - 1)}>{t('Finales', '決勝')}</span>}
     </div>
 
     {p.journees.map((j) => (
       <div class="jpanel" data-jpanel={j.n} hidden={j.n !== p.focus}>
-        <p class="small muted jt">Journée {j.n} · {stateLabel[j.state]}</p>
+        <p class="small muted jt">{t(`Journée ${j.n}`, `第${j.n}節`)} · {stateLabel[j.state]}</p>
         {j.matches.length === 0 ? (
-          <p class="small muted">Matchs joués avant le début de la saison suivie : pas de détail ici.</p>
+          <p class="small muted">{t('Matchs joués avant le début de la saison suivie : pas de détail ici.', '集計開始前に行われた試合のため、詳細はありません。')}</p>
         ) : (
           <div class="jm">
             {j.matches.map((m, k) => {
               const done = m.status === 'final';
               return (
-                <a class:list={['mm', done && 'done']} href={matchUrl(m.id)} data-teams={`${m.home.teamId} ${m.away.teamId}`} style={`--k:${k}`} {...liveAttrs(m)}>
+                <a class:list={['mm', done && 'done']} href={L.matchUrl(m.id)} data-teams={`${m.home.teamId} ${m.away.teamId}`} style={`--k:${k}`} {...liveAttrs(m)}>
                   <span class="side"><TeamLogo team={team(m.home.teamId)} /><span class="c">{team(m.home.teamId).short}</span></span>
                   <span class="mid">
                     {done ? <strong>{m.home.score}–{m.away.score}</strong> : (
                       <>
                         <span class="lv-hide">{fWd.format(new Date(m.date))}<br />{kickoff(m.date)}</span>
-                        <span class="lv-only"><strong class="lvs"><span data-live-score="home">0</span>–<span data-live-score="away">0</span></strong><br /><span class="lvc" data-live-clock="short">En cours</span></span>
+                        <span class="lv-only"><strong class="lvs"><span data-live-score="home">0</span>–<span data-live-score="away">0</span></strong><br /><span class="lvc" data-live-clock="short">{t('En cours', '試合中')}</span></span>
                       </>
                     )}
                   </span>

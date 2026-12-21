@@ -23,8 +23,8 @@ export const matches: Match[] = read<Match[]>(DATA, 'matches.json', []).filter(
 );
 export const teams: Record<string, Team> = read(DATA, 'teams.json', {});
 // Logos forcés à la main : config/teams.json, champ « logo » (clé = nom ESPN en minuscules sans accents).
-const teamConfig: Record<string, { fr: string; logo?: string }> = read(join(ROOT, 'config'), 'teams.json', { teams: {} as Record<string, { fr: string; logo?: string }> }).teams;
-const keyOf = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+export const teamConfig: Record<string, { fr: string; logo?: string }> = read(join(ROOT, 'config'), 'teams.json', { teams: {} as Record<string, { fr: string; logo?: string }> }).teams;
+export const keyOf = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 for (const t of Object.values(teams)) {
   const override = teamConfig[keyOf(t.espnName)]?.logo;
   if (override) t.logo = override;
@@ -90,7 +90,7 @@ for (const c of competitions) {
 // ---------- Classement mondial World Rugby ----------
 
 // Noms français des sélections absentes de config/teams.json (clé : nom World Rugby normalisé).
-const NATIONS_FR: Record<string, string> = {
+export const NATIONS_FR: Record<string, string> = {
   germany: 'Allemagne', belgium: 'Belgique', netherlands: 'Pays-Bas', switzerland: 'Suisse', poland: 'Pologne',
   czechia: 'Tchéquie', 'czech republic': 'Tchéquie', russia: 'Russie', ukraine: 'Ukraine', lithuania: 'Lituanie',
   sweden: 'Suède', malta: 'Malte', croatia: 'Croatie', moldova: 'Moldavie', latvia: 'Lettonie', luxembourg: 'Luxembourg',
@@ -223,6 +223,17 @@ export const STAT_LABELS: Record<string, string> = {
   defendersBeaten: 'Défenseurs battus',
   offloads: 'Passes après contact',
   turnoversWon: 'Ballons grattés',
+};
+
+export const STAT_LABELS_JA: Record<string, string> = {
+  tackles: 'タックル',
+  missedTackles: 'タックルミス',
+  metres: 'ゲインメートル',
+  carries: 'ボールキャリー',
+  cleanBreaks: 'ラインブレイク',
+  defendersBeaten: 'ディフェンダー突破',
+  offloads: 'オフロードパス',
+  turnoversWon: 'ターンオーバー獲得',
 };
 
 export function seasonStats(p: Player) {

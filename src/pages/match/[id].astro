@@ -1,18 +1,22 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import TeamLogo from '../../components/TeamLogo.astro';
-import { competitionBySlug, dayParis, fils, matchById, diffusion, matches, playerUrl, players, positionFr, standings, team, teamUrl, timeParis, url, liveAttrs } from '../../lib/data';
+import { competitionBySlug, fils, matchById, diffusion, players, positionFr, liveAttrs } from '../../lib/data';
+import { matchPaths } from '../../lib/paths';
+import { useI18n } from '../../lib/i18n';
 import StakesTable from '../../components/StakesTable.astro';
 import FilDuMatch from '../../components/FilDuMatch.astro';
-import { currentRank, groupFor, ord } from '../../lib/stakes';
+import { currentRank, groupFor } from '../../lib/stakes';
 import type { LineupEntry, Match } from '../../lib/types';
 
 export function getStaticPaths() {
-  return matches.map((m) => ({ params: { id: m.id }, props: { match: m } }));
+  return matchPaths();
 }
 const { match: m } = Astro.props as { match: Match };
-const home = team(m.home.teamId);
-const away = team(m.away.teamId);
+const L = useI18n(Astro);
+const { t, ord } = L;
+const home = L.team(m.home.teamId);
+const away = L.team(m.away.teamId);
 const comp = competitionBySlug.get(m.competition);
 const d = diffusion(m);
 const final = m.status === 'final';
@@ -29,40 +33,44 @@ const fil = final ? fils[m.id] ?? null : null;
 const rankH = currentRank(m.competition, home.id);
 const rankA = currentRank(m.competition, away.id);
 // Compétition à classements séparés (Nations Championship) : « 1er Hémisphère Nord » plutôt que « 1er Nations Championship ».
-const rankIn = (id: string) => (comp?.groups?.length ? groupFor(m.competition, id)?.name : null) ?? comp?.name;
+const rankIn = (id: string) => {
+  const g = comp?.groups?.length ? groupFor(m.competition, id)?.name : null;
+  return g ? L.group(g) : L.comp(m.competition);
+};
+const rankText = (r: number, id: string) => (L.ja ? `${rankIn(id)} ${ord(r)}` : `${ord(r)} ${rankIn(id)}`);
 ---
 <Layout title={`${home.name} - ${away.name}`}>
-  <p class="badge">{comp?.name}{m.round ? ` · ${m.round}` : ''}</p>
+  <p class="badge">{L.comp(m.competition)}{m.round ? ` · ${m.round}` : ''}</p>
   <section class="card pad head" {...liveAttrs(m)}>
-    <a href={teamUrl(home.id)} class="side"><TeamLogo team={home} size="lg" /><strong>{home.name}</strong>{rankH && <span class="muted small">{ord(rankH)} {rankIn(home.id)}</span>}</a>
+    <a href={L.teamUrl(home.id)} class="side"><TeamLogo team={home} size="lg" /><strong>{home.name}</strong>{rankH && <span class="muted small">{rankText(rankH, home.id)}</span>}</a>
     <div class="center">
       {final || m.status === 'live'
         ? <div class="big"><span data-live-score="home">{m.home.score ?? '–'}</span> <span class="muted">-</span> <span data-live-score="away">{m.away.score ?? '–'}</span></div>
         : <>
-            <div class="big lv-hide">{timeParis(m.date)}</div>
+            <div class="big lv-hide">{L.time(m.date)}</div>
             <div class="big lv-only"><span data-live-score="home">0</span> <span class="muted">-</span> <span data-live-score="away">0</span></div>
           </>}
-      <div class="muted small">{dayParis(m.date)}</div>
-      {final && <div class="state">Terminé</div>}
-      {m.status === 'live' && <div class="state live" data-live-clock>En cours</div>}
-      {m.status === 'scheduled' && <div class="state live lv-only" data-live-clock>En cours</div>}
-      {(m.status === 'scheduled' || m.status === 'live') && <div class="lv-err">Direct indisponible</div>}
-      {m.status === 'postponed' && <div class="state">Reporté</div>}
-      {m.status === 'canceled' && <div class="state">Annulé</div>}
+      <div class="muted small">{L.day(m.date)}{L.ja && !final && '（日本時間）'}</div>
+      {final && <div class="state">{t('Terminé', '試合終了')}</div>}
+      {m.status === 'live' && <div class="state live" data-live-clock>{t('En cours', '試合中')}</div>}
+      {m.status === 'scheduled' && <div class="state live lv-only" data-live-clock>{t('En cours', '試合中')}</div>}
+      {(m.status === 'scheduled' || m.status === 'live') && <div class="lv-err">{t('Direct indisponible', '速報取得不可')}</div>}
+      {m.status === 'postponed' && <div class="state">{t('Reporté', '延期')}</div>}
+      {m.status === 'canceled' && <div class="state">{t('Annulé', '中止')}</div>}
     </div>
-    <a href={teamUrl(away.id)} class="side"><TeamLogo team={away} size="lg" /><strong>{away.name}</strong>{rankA && <span class="muted small">{ord(rankA)} {rankIn(away.id)}</span>}</a>
+    <a href={L.teamUrl(away.id)} class="side"><TeamLogo team={away} size="lg" /><strong>{away.name}</strong>{rankA && <span class="muted small">{rankText(rankA, away.id)}</span>}</a>
   </section>
   {m.venue && <p class="muted small center-text">📍 {m.venue}</p>}
 
   <StakesTable match={m} />
 
-  <h2>Où regarder</h2>
+  <h2>{t('Où regarder', 'フランスでの放送')}</h2>
   <section class="card pad">
     <div class="diff" data-diff-id={m.id} data-source={d.source}>
       <strong class="diff-name">{d.name}</strong>
     </div>
     <p class="muted small" id="diff-prov">
-      {d.source === 'correction' ? 'Corrigé à la main.' : 'Diffuseur habituel de la compétition.'}
+      {d.source === 'correction' ? t('Corrigé à la main.', '手動で修正済み。') : t('Diffuseur habituel de la compétition.', 'この大会の通常の放送局（フランス国内）。')}
     </p>
     <div id="diff-sources" class="small"></div>
     <div id="diff-suggestions"></div>
@@ -70,7 +78,7 @@ const rankIn = (id: string) => (comp?.groups?.length ? groupFor(m.competition, i
 
   {final && (
     <>
-      <h2>Résumé</h2>
+      <h2>{t('Résumé', 'ハイライト')}</h2>
       {m.resume && m.resume.embeddable && (
         <div class="video card">
           <iframe
@@ -82,13 +90,13 @@ const rankIn = (id: string) => (comp?.groups?.length ? groupFor(m.competition, i
             allowfullscreen></iframe>
         </div>
       )}
-      {m.resume && <p class="small muted">{m.resume.title} · {m.resume.channel} · <a class="link" href={watchUrl} target="_blank" rel="noopener">Ouvrir dans YouTube</a></p>}
+      {m.resume && <p class="small muted">{m.resume.title} · {m.resume.channel} · <a class="link" href={watchUrl} target="_blank" rel="noopener">{t('Ouvrir dans YouTube', 'YouTube で開く')}</a></p>}
       {!m.resume && (
         <section class="card pad">
-          <p class="muted" style="margin:0 0 10px">Pas de résumé officiel disponible sur YouTube pour ce match.</p>
+          <p class="muted" style="margin:0 0 10px">{t('Pas de résumé officiel disponible sur YouTube pour ce match.', 'この試合の公式ハイライトは YouTube にありません。')}</p>
           {isCanal
-            ? <a class="btn primary" href="https://www.canalplus.com/sport/rugby/" target="_blank" rel="noopener">Voir sur Canal+</a>
-            : <a class="btn" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${home.name} ${away.name} résumé rugby`)}`} target="_blank" rel="noopener">Chercher sur YouTube</a>}
+            ? <a class="btn primary" href="https://www.canalplus.com/sport/rugby/" target="_blank" rel="noopener">{t('Voir sur Canal+', 'Canal+ で見る')}</a>
+            : <a class="btn" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(L.ja ? `${home.name} ${away.name} ラグビー ハイライト` : `${home.name} ${away.name} résumé rugby`)}`} target="_blank" rel="noopener">{t('Chercher sur YouTube', 'YouTube で探す')}</a>}
         </section>
       )}
     </>
@@ -96,22 +104,22 @@ const rankIn = (id: string) => (comp?.groups?.length ? groupFor(m.competition, i
 
   {fil && (
     <>
-      <h2>Fil du match</h2>
+      <h2>{t('Fil du match', '試合経過')}</h2>
       <FilDuMatch match={m} actions={fil} />
     </>
   )}
 
   {m.scorers.length > 0 && (
     <>
-      <h2>Marqueurs</h2>
+      <h2>{t('Marqueurs', '得点者')}</h2>
       <section class="card pad two">
-        {[home, away].map((t) => (
+        {[home, away].map((tm) => (
           <div>
-            <h3>{t.name}</h3>
-            {scorersBy(t.id).length === 0 && <p class="muted small">—</p>}
+            <h3>{tm.name}</h3>
+            {scorersBy(tm.id).length === 0 && <p class="muted small">—</p>}
             <ul class="plain">
-              {scorersBy(t.id).map((s) => (
-                <li><a class="link" href={playerUrl(s.playerId)}>{name(s.playerId)}</a> <span class="muted small">{s.tries > 0 ? `${s.tries} essai${s.tries > 1 ? 's' : ''}` : ''}{s.tries > 0 && s.points > 5 * s.tries ? ', ' : ''}{s.points > 5 * s.tries ? `${s.points} pts` : ''}</span></li>
+              {scorersBy(tm.id).map((s) => (
+                <li><a class="link" href={L.playerUrl(s.playerId)}>{name(s.playerId)}</a> <span class="muted small">{s.tries > 0 ? t(`${s.tries} essai${s.tries > 1 ? 's' : ''}`, `${s.tries}トライ`) : ''}{s.tries > 0 && s.points > 5 * s.tries ? t(', ', '、') : ''}{s.points > 5 * s.tries ? t(`${s.points} pts`, `${s.points}点`) : ''}</span></li>
               ))}
             </ul>
           </div>
@@ -122,20 +130,20 @@ const rankIn = (id: string) => (comp?.groups?.length ? groupFor(m.competition, i
 
   {lineups && (
     <>
-      <h2>Feuille de match</h2>
+      <h2>{t('Feuille de match', 'メンバー表')}</h2>
       <section class="card pad two">
-        {([[home, lineups.home], [away, lineups.away]] as const).map(([t, l]) => (
+        {([[home, lineups.home], [away, lineups.away]] as const).map(([tm, l]) => (
           <div>
-            <h3>{t.name}</h3>
+            <h3>{tm.name}</h3>
             <ol class="plain lineup">
               {l.starters.map((e) => (
-                <li><span class="num">{e.jersey ?? ''}</span><a href={playerUrl(e.playerId)}>{name(e.playerId)}</a><span class="muted pos">{positionFr(e.position, e.jersey)}</span></li>
+                <li><span class="num">{e.jersey ?? ''}</span><a href={L.playerUrl(e.playerId)}>{name(e.playerId)}</a><span class="muted pos">{L.pos(positionFr(e.position, e.jersey))}</span></li>
               ))}
             </ol>
-            {l.bench.length > 0 && <p class="muted small bench-title">Remplaçants</p>}
+            {l.bench.length > 0 && <p class="muted small bench-title">{t('Remplaçants', 'リザーブ')}</p>}
             <ol class="plain lineup">
               {l.bench.map((e) => (
-                <li class:list={[!hasPage(e.playerId) && 'muted']}><span class="num">{e.jersey ?? ''}</span>{hasPage(e.playerId) ? <a href={playerUrl(e.playerId)}>{name(e.playerId)}</a> : <span title="N'est pas entré en jeu">{name(e.playerId)}</span>}</li>
+                <li class:list={[!hasPage(e.playerId) && 'muted']}><span class="num">{e.jersey ?? ''}</span>{hasPage(e.playerId) ? <a href={L.playerUrl(e.playerId)}>{name(e.playerId)}</a> : <span title={t("N'est pas entré en jeu", '出場なし')}>{name(e.playerId)}</span>}</li>
               ))}
             </ol>
           </div>
@@ -145,8 +153,8 @@ const rankIn = (id: string) => (comp?.groups?.length ? groupFor(m.competition, i
   )}
 
   <p class="muted small" style="margin-top:24px">
-    Identifiant du match : <code>{m.id}</code> ·
-    <a class="link" href={editUrl} target="_blank" rel="noopener">corriger le diffuseur</a>
+    {t('Identifiant du match', '試合ID')} : <code>{m.id}</code> ·
+    <a class="link" href={editUrl} target="_blank" rel="noopener">{t('corriger le diffuseur', '放送局を修正')}</a>
   </p>
 </Layout>
 
@@ -175,10 +183,11 @@ const rankIn = (id: string) => (comp?.groups?.length ? groupFor(m.competition, i
 
 <script>
   import { cached } from '../../scripts/gemini';
+  import { t } from '../../scripts/lang';
   const el = document.querySelector<HTMLElement>('[data-diff-id]')!;
   const c = el.dataset.source !== 'correction' ? cached(el.dataset.diffId!) : null;
   if (c && c.list.length) {
-    document.getElementById('diff-prov')!.textContent = `Trouvé par une recherche Google (Gemini), le ${new Date(c.at).toLocaleDateString('fr-FR')}. À vérifier :`;
+    document.getElementById('diff-prov')!.textContent = t(`Trouvé par une recherche Google (Gemini), le ${new Date(c.at).toLocaleDateString('fr-FR')}. À vérifier :`, `${new Date(c.at).toLocaleDateString('ja-JP')} に Google 検索（Gemini）で見つかりました。要確認：`);
     const box = document.getElementById('diff-sources')!;
     c.sources.forEach((s) => {
       const a = document.createElement('a');

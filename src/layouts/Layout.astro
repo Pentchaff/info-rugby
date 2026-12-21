@@ -1,28 +1,34 @@
 ---
 import '../styles/global.css';
 import { meta, url } from '../lib/data';
+import { switchPath, useI18n } from '../lib/i18n';
 
 interface Props {
   title?: string;
   active?: 'accueil' | 'calendrier' | 'classements' | 'recherche' | 'reglages';
 }
 const { title, active } = Astro.props;
+const L = useI18n(Astro);
+const { t } = L;
 const fullTitle = title ? `${title} · Info Rugby` : 'Info Rugby';
+const other = L.ja ? { lang: 'fr', label: 'Français', href: switchPath(Astro.url, 'fr') } : { lang: 'ja', label: '日本語', href: switchPath(Astro.url, 'ja') };
 const tabs = [
-  { id: 'accueil', label: 'Accueil', href: url(''), icon: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
-  { id: 'calendrier', label: 'Calendrier', href: url('calendrier/'), icon: 'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z' },
-  { id: 'classements', label: 'Classements', href: url('classements/'), icon: 'M5 20V10M12 20V4M19 20v-7' },
-  { id: 'recherche', label: 'Recherche', href: url('recherche/'), icon: 'M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14zM16 16l4.5 4.5' },
-  { id: 'reglages', label: 'Réglages', href: url('reglages/'), icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z' },
+  { id: 'accueil', label: t('Accueil', 'ホーム'), href: L.url(''), icon: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
+  { id: 'calendrier', label: t('Calendrier', '日程'), href: L.url('calendrier/'), icon: 'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z' },
+  { id: 'classements', label: t('Classements', '順位表'), href: L.url('classements/'), icon: 'M5 20V10M12 20V4M19 20v-7' },
+  { id: 'recherche', label: t('Recherche', '検索'), href: L.url('recherche/'), icon: 'M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14zM16 16l4.5 4.5' },
+  { id: 'reglages', label: t('Réglages', '設定'), href: L.url('reglages/'), icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z' },
 ];
 ---
 <!doctype html>
-<html lang="fr">
+<html lang={L.lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
-    <meta name="description" content="Calendrier, diffuseurs, scores, résumés et joueurs du rugby à XV." />
+    <meta name="description" content={t('Calendrier, diffuseurs, scores, résumés et joueurs du rugby à XV.', 'ラグビーユニオンの日程、スコア、ハイライト、選手情報。')} />
+    <link rel="alternate" hreflang="fr" href={new URL(switchPath(Astro.url, 'fr'), Astro.site)} />
+    <link rel="alternate" hreflang="ja" href={new URL(switchPath(Astro.url, 'ja'), Astro.site)} />
     <meta name="theme-color" content="#0b6b3a" />
     <link rel="manifest" href={url('manifest.webmanifest')} />
     <link rel="icon" href={url('icon.svg')} type="image/svg+xml" />
@@ -32,24 +38,27 @@ const tabs = [
     <meta name="apple-mobile-web-app-title" content="Info Rugby" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   </head>
-  <body data-base={import.meta.env.BASE_URL}>
+  <body data-base={import.meta.env.BASE_URL} data-home={L.url('')}>
     <header class="top">
-      <a href={url('')} class="brand">
-        <img src={url('icon.svg')} alt="" width="26" height="26" />
-        <span>Info Rugby</span>
-      </a>
+      <div class="bar">
+        <a href={L.url('')} class="brand">
+          <img src={url('icon.svg')} alt="" width="26" height="26" />
+          <span>Info Rugby</span>
+        </a>
+        <a class="lang" href={other.href} hreflang={other.lang} lang={other.lang}>{other.label}</a>
+      </div>
     </header>
     <main>
       <slot />
       <p class="updated muted small" data-updated={meta.updatedAt ?? ''}>
-        {meta.updatedAt ? 'Données mises à jour récemment' : 'Données pas encore collectées'}
+        {meta.updatedAt ? t('Données mises à jour récemment', 'データは最近更新されました') : t('Données pas encore collectées', 'データはまだ収集されていません')}
       </p>
     </main>
-    <nav class="tabs" aria-label="Navigation principale">
-      {tabs.map((t) => (
-        <a href={t.href} aria-current={active === t.id ? 'page' : undefined}>
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={t.icon} /></svg>
-          <span>{t.label}</span>
+    <nav class="tabs" aria-label={t('Navigation principale', 'メインナビゲーション')}>
+      {tabs.map((tab) => (
+        <a href={tab.href} aria-current={active === tab.id ? 'page' : undefined}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={tab.icon} /></svg>
+          <span>{tab.label}</span>
         </a>
       ))}
     </nav>
@@ -67,7 +76,9 @@ const tabs = [
     border-bottom: 1px solid var(--border);
     padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
   }
-  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; max-width: 760px; margin: 0 auto; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 760px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; }
+  .lang { font-size: .8rem; font-weight: 700; color: var(--accent); border: 1px solid var(--border); border-radius: 99px; padding: 3px 10px; background: var(--surface); }
   .updated { text-align: center; margin-top: 30px; }
   .tabs {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;

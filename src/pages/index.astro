@@ -1,9 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import MatchCard from '../components/MatchCard.astro';
-import { competitionBySlug, corrections, dayKey, dayParis, matches, team, timeParis, url } from '../lib/data';
+import { competitionBySlug, corrections, dayKey, dayParis, matches, team, timeParis } from '../lib/data';
+import { useI18n } from '../lib/i18n';
 import type { Match } from '../lib/types';
 
+const L = useI18n(Astro);
+const { t } = L;
 const now = Date.now();
 const H = 3600_000;
 const upcomingAll = matches.filter((m) => (m.status === 'scheduled' || m.status === 'live' || m.status === 'postponed') && new Date(m.date).getTime() > now - 3 * H);
@@ -23,8 +26,8 @@ const favPool = [
 function byDay(list: Match[]) {
   const groups = new Map<string, { label: string; items: Match[] }>();
   for (const m of list) {
-    const k = dayKey(m.date);
-    const g = groups.get(k) ?? { label: dayParis(m.date), items: [] };
+    const k = L.dayKey(m.date);
+    const g = groups.get(k) ?? { label: L.day(m.date), items: [] };
     g.items.push(m);
     groups.set(k, g);
   }
@@ -41,25 +44,25 @@ const gemini = upcomingAll
 ---
 <Layout active="accueil">
   <section id="mes-matchs" hidden>
-    <h2>Mes matchs</h2>
+    <h2>{t('Mes matchs', 'マイチームの試合')}</h2>
     <div class="stack" id="mes-matchs-list"></div>
-    <p class="empty card" id="mes-matchs-empty" hidden>Aucun match à venir ou récent pour vos équipes.</p>
+    <p class="empty card" id="mes-matchs-empty" hidden>{t('Aucun match à venir ou récent pour vos équipes.', 'お気に入りチームの直近の試合はありません。')}</p>
   </section>
 
   <p class="muted small" id="fav-hint">
-    Astuce : ajoutez vos équipes favorites depuis leur page pour voir « Mes matchs » ici.
+    {t('Astuce : ajoutez vos équipes favorites depuis leur page pour voir « Mes matchs » ici.', 'ヒント：チームのページでお気に入りに追加すると、ここに「マイチームの試合」が表示されます。')}
   </p>
 
   <p class="muted small" id="gemini-status" hidden></p>
 
   <div class="chips home-tabs" role="tablist">
-    <button class="chip active" type="button" role="tab" data-home-tab="a-venir" aria-selected="true">À venir</button>
-    <button class="chip" type="button" role="tab" data-home-tab="resultats" aria-selected="false">Résultats{results.length > 0 && <span class="count">{results.length}</span>}</button>
+    <button class="chip active" type="button" role="tab" data-home-tab="a-venir" aria-selected="true">{t('À venir', '今後の試合')}</button>
+    <button class="chip" type="button" role="tab" data-home-tab="resultats" aria-selected="false">{t('Résultats', '結果')}{results.length > 0 && <span class="count">{results.length}</span>}</button>
   </div>
 
   <section data-home-panel="a-venir">
-  <h2>Prochains matchs</h2>
-  {upcoming.length === 0 && <p class="empty card">Aucun match programmé pour le moment.</p>}
+  <h2>{t('Prochains matchs', '今後の試合')}</h2>
+  {upcoming.length === 0 && <p class="empty card">{t('Aucun match programmé pour le moment.', '現在予定されている試合はありません。')}</p>}
   {byDay(upcoming).map((g) => (
     <>
       <h3>{g.label}</h3>
@@ -70,8 +73,8 @@ const gemini = upcomingAll
   </section>
 
   <section data-home-panel="resultats" hidden>
-  <h2>Derniers résultats</h2>
-  {results.length === 0 && <p class="empty card">Pas de résultat récent.</p>}
+  <h2>{t('Derniers résultats', '最近の結果')}</h2>
+  {results.length === 0 && <p class="empty card">{t('Pas de résultat récent.', '最近の結果はありません。')}</p>}
   {byDay(results).map((g) => (
     <>
       <h3>{g.label}</h3>
@@ -80,7 +83,7 @@ const gemini = upcomingAll
   ))}
   </section>
 
-  <p class="small"><a class="link" href={url('calendrier/')}>Voir tout le calendrier →</a></p>
+  <p class="small"><a class="link" href={L.url('calendrier/')}>{t('Voir tout le calendrier →', 'すべての日程を見る →')}</a></p>
 
   <template id="fav-pool">
     {favPool.map((m) => <MatchCard match={m} showDate />)}
@@ -91,6 +94,7 @@ const gemini = upcomingAll
 <script>
   import { getFavorites } from '../scripts/storage';
   import { applyCachedBroadcasters, getKey, refreshBroadcasters, type UpcomingMatch } from '../scripts/gemini';
+  import { t } from '../scripts/lang';
 
   const favs = getFavorites();
   if (favs.size) {
@@ -138,7 +142,7 @@ const gemini = upcomingAll
       })
       .catch((e) => {
         status.hidden = false;
-        status.textContent = `Diffuseurs : la recherche Gemini a échoué (${e.message}). Diffuseurs habituels affichés.`;
+        status.textContent = t(`Diffuseurs : la recherche Gemini a échoué (${e.message}). Diffuseurs habituels affichés.`, `放送局：Gemini での検索に失敗しました（${e.message}）。通常の放送局を表示しています。`);
       });
   }
 </script>

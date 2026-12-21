@@ -1,6 +1,7 @@
 // Tableau final : la Phase finale telle qu'elle serait si la saison régulière s'arrêtait aujourd'hui.
 import { competitionBySlug } from './data';
 import type { Match, StandingGroup } from './types';
+import { i18n, type I18n } from './i18n';
 
 export type BracketNode =
   | { kind: 'team'; teamId: string; seed: number }
@@ -34,7 +35,8 @@ export function hasTableauFinal(slug: string, groups: StandingGroup[]): boolean 
   return (competitionBySlug.get(slug)?.groups?.length ?? 0) === 2 && groups.length === 2 && started(groups);
 }
 
-export function bracketFor(slug: string, groups: StandingGroup[]): Bracket | null {
+export function bracketFor(slug: string, groups: StandingGroup[], L: I18n = i18n('fr')): Bracket | null {
+  const { t } = L;
   if (!started(groups)) return null;
 
   if (slug === 'top14') {
@@ -43,12 +45,12 @@ export function bracketFor(slug: string, groups: StandingGroup[]): Bracket | nul
     const s = (n: number) => team(rows[n - 1].teamId, n);
     // Barrages : 3e contre 6e, 4e contre 5e. Le 1er affronte le vainqueur de 4-5, le 2e celui de 3-6.
     return {
-      rounds: ['Barrages', 'Demi-finales', 'Finale'],
+      rounds: [t('Barrages', 'プレーオフ'), t('Demi-finales', '準決勝'), t('Finale', '決勝')],
       final: match(match(s(1), match(s(4), s(5))), match(s(2), match(s(3), s(6)))),
       extras: rows.length >= 14
         ? [
-            { label: "13e : match d'accession", teamIds: [rows[12].teamId] },
-            { label: 'Relégué en Pro D2', teamIds: [rows[13].teamId] },
+            { label: t("13e : match d'accession", '13位：入替戦'), teamIds: [rows[12].teamId] },
+            { label: t('Relégué en Pro D2', 'プロD2へ降格'), teamIds: [rows[13].teamId] },
           ]
         : [],
     };
@@ -68,9 +70,9 @@ export function bracketFor(slug: string, groups: StandingGroup[]): Bracket | nul
     const r16 = [[1, 16], [8, 9], [4, 13], [5, 12], [2, 15], [7, 10], [3, 14], [6, 11]].map(([a, b]) => match(s(a), s(b)));
     const qf = [0, 2, 4, 6].map((i) => match(r16[i], r16[i + 1]));
     return {
-      rounds: ['Huitièmes', 'Quarts', 'Demies', 'Finale'],
+      rounds: [t('Huitièmes', 'R16'), t('Quarts', '準々決勝'), t('Demies', '準決勝'), t('Finale', '決勝')],
       final: match(match(qf[0], qf[1]), match(qf[2], qf[3])),
-      extras: [{ label: 'Repêchés en Challenge Cup', teamIds: groups.map((g) => g.rows[4].teamId) }],
+      extras: [{ label: t('Repêchés en Challenge Cup', 'チャレンジカップへ'), teamIds: groups.map((g) => g.rows[4].teamId) }],
     };
   }
 

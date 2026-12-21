@@ -3,17 +3,21 @@
 // Les animations se rejouent à chaque ouverture des explications (classe « play » posée par la page).
 import { placeTone, type Rules } from '../lib/rules';
 import type { StandingGroup } from '../lib/types';
+import { useI18n } from '../lib/i18n';
 
 interface Props { part: 'points' | 'bonus' | 'places'; slug: string; rules: Rules; groups: StandingGroup[] }
 const { part, slug, rules, groups } = Astro.props;
+const { t, ja } = useI18n(Astro);
 
 // --- Points : jetons gagnés selon le résultat, cases dorées = bonus possibles.
 const margin = !!rules.offensiveWinMargin; // Top 14 : bonus offensif réservé au vainqueur
+const OFF = t('offensif', 'トライ'), DEF = t('défensif', '惜敗');
 const outcomes = [
-  { label: 'Victoire', base: 4, bonus: ['offensif'] },
-  { label: 'Match nul', base: 2, bonus: margin ? [] : ['offensif'] },
-  { label: 'Défaite', base: 0, bonus: margin ? ['défensif'] : ['défensif', 'offensif'] },
+  { label: t('Victoire', '勝利'), base: 4, bonus: [OFF] },
+  { label: t('Match nul', '引き分け'), base: 2, bonus: margin ? [] : [OFF] },
+  { label: t('Défaite', '敗戦'), base: 0, bonus: margin ? [DEF] : [DEF, OFF] },
 ];
+const bonusText = (b: string[]) => (ja ? ` + ${b.map((x) => `${x}ボーナス`).join(' / ')}` : ` + bonus ${b.join(' / ')}`);
 
 // --- Bonus défensif : jauge d'écart au score, exemple juste sous la limite.
 const gap = rules.defensiveGap;
@@ -38,10 +42,10 @@ const toneAt = (rank: number) => {
   <div class="viz pts-viz" aria-hidden="true">
     {outcomes.map((o, k) => (
       <div class="oc">
-        <div class="oc-l"><strong>{o.label}</strong>{' '}<span class="muted">{o.base} pt{o.base > 1 ? 's' : ''}{o.bonus.length ? ` + bonus ${o.bonus.join(' / ')}` : ''}</span></div>
+        <div class="oc-l"><strong>{o.label}</strong>{' '}<span class="muted">{t(`${o.base} pt${o.base > 1 ? 's' : ''}`, `${o.base}点`)}{o.bonus.length ? bonusText(o.bonus) : ''}</span></div>
         <div class="pips">
           {Array.from({ length: o.base }, (_, i) => <span class="pip" style={`--i:${k * 2 + i}`}></span>)}
-          {o.bonus.map((b, i) => <span class="pip bonus" style={`--i:${k * 2 + o.base + i + 1}`} title={`Bonus ${b}`}>+1</span>)}
+          {o.bonus.map((b, i) => <span class="pip bonus" style={`--i:${k * 2 + o.base + i + 1}`} title={t(`Bonus ${b}`, `${b}ボーナス`)}>+1</span>)}
           {o.base === 0 && o.bonus.length === 0 && <span class="zero">0</span>}
         </div>
       </div>
@@ -52,22 +56,22 @@ const toneAt = (rank: number) => {
 {part === 'bonus' && (
   <div class="viz bonus-viz" aria-hidden="true">
     <div class="bx">
-      <div class="bx-t">Bonus offensif</div>
+      <div class="bx-t">{t('Bonus offensif', 'トライボーナス')}</div>
       <div class="tries">
         {Array.from({ length: rules.offensiveTries }, (_, i) => <span class="try" style={`--i:${i}`}><span class="ball"></span></span>)}
         <span class="plus" style={`--i:${rules.offensiveTries}`}>+1</span>
       </div>
-      <div class="bx-c muted">{margin ? `${rules.offensiveTries} essais de plus que l'adversaire, et la victoire` : `${rules.offensiveTries} essais marqués, même en cas de défaite`}</div>
+      <div class="bx-c muted">{margin ? t(`${rules.offensiveTries} essais de plus que l'adversaire, et la victoire`, `相手より${rules.offensiveTries}トライ多く、かつ勝利`) : t(`${rules.offensiveTries} essais marqués, même en cas de défaite`, `${rules.offensiveTries}トライ以上（負けても可）`)}</div>
     </div>
     <div class="bx">
-      <div class="bx-t">Bonus défensif</div>
+      <div class="bx-t">{t('Bonus défensif', '惜敗ボーナス')}</div>
       <div class="gauge" style={`--gap:${gap / scale};--at:${example / scale}`}>
         <span class="zone-ok"></span>
         <span class="tick" style={`left:${(gap / scale) * 100}%`}>{gap}</span>
         <span class="marker"><span class="score">{loser}–{loser + example}</span></span>
         <span class="plus">+1</span>
       </div>
-      <div class="bx-c muted">Défaite {loser}–{loser + example} : {example} point{example > 1 ? 's' : ''} d'écart, c'est {gap} ou moins</div>
+      <div class="bx-c muted">{t(`Défaite ${loser}–${loser + example} : ${example} point${example > 1 ? 's' : ''} d'écart, c'est ${gap} ou moins`, `${loser}–${loser + example}で敗戦：${example}点差なので${gap}点差以内`)}</div>
     </div>
   </div>
 )}

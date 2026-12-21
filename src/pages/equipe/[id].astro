@@ -3,13 +3,17 @@ import Layout from '../../layouts/Layout.astro';
 import MatchCard from '../../components/MatchCard.astro';
 import TeamLogo from '../../components/TeamLogo.astro';
 import StakesTable from '../../components/StakesTable.astro';
-import { competitionBySlug, matchById, matches, playerPosition, playerUrl, players, teams, url, worldRankOf } from '../../lib/data';
+import { matchById, matches, playerPosition, players, worldRankOf } from '../../lib/data';
+import { teamPaths } from '../../lib/paths';
+import { useI18n } from '../../lib/i18n';
 import type { Team } from '../../lib/types';
 
 export function getStaticPaths() {
-  return Object.values(teams).map((t) => ({ params: { id: t.id }, props: { team: t } }));
+  return teamPaths();
 }
-const { team: t } = Astro.props as { team: Team };
+const L = useI18n(Astro);
+const { t: tr } = L;
+const t: Team = L.localTeam((Astro.props as { team: Team }).team);
 const wr = worldRankOf.get(t.id);
 const own = matches.filter((m) => m.home.teamId === t.id || m.away.teamId === t.id);
 const next = own.filter((m) => m.status !== 'final' && m.status !== 'canceled').slice(0, 5);
@@ -32,34 +36,34 @@ squad.sort((a, b) => {
     <TeamLogo team={t} size="lg" />
     <div>
       <h1>{t.name}</h1>
-      <p class="muted small">{t.competitions.map((c) => competitionBySlug.get(c)?.name).filter(Boolean).join(' · ')}</p>
-      {wr && <p class="small"><a class="link" href={url('classements/#mondial')}>{wr.pos === 1 ? '1re' : `${wr.pos}e`} au classement World Rugby</a> <span class="muted">({wr.pts.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} pts)</span></p>}
+      <p class="muted small">{t.competitions.map((c) => L.comp(c)).filter(Boolean).join(' · ')}</p>
+      {wr && <p class="small"><a class="link" href={L.url('classements/#mondial')}>{tr(`${wr.pos === 1 ? '1re' : `${wr.pos}e`} au classement World Rugby`, `World Rugby ランキング ${wr.pos}位`)}</a> <span class="muted">({L.num(wr.pts, 2)} {tr('pts', 'pt')})</span></p>}
     </div>
   </section>
-  <button class="btn" id="fav" type="button" data-team={t.id} aria-pressed="false">☆ Ajouter aux favoris</button>
+  <button class="btn" id="fav" type="button" data-team={t.id} aria-pressed="false">{tr('☆ Ajouter aux favoris', '☆ お気に入りに追加')}</button>
 
-  <h2>Prochains matchs</h2>
-  {next.length === 0 && <p class="empty card">Aucun match programmé.</p>}
+  <h2>{tr('Prochains matchs', '今後の試合')}</h2>
+  {next.length === 0 && <p class="empty card">{tr('Aucun match programmé.', '予定されている試合はありません。')}</p>}
   <div class="stack">{next.map((m) => <MatchCard match={m} showDate />)}</div>
-  {own.length > 5 && <p class="small"><a class="link" href={url(`calendrier/?equipe=${t.id}`)}>Tout le calendrier de l'équipe →</a></p>}
+  {own.length > 5 && <p class="small"><a class="link" href={L.url(`calendrier/?equipe=${t.id}`)}>{tr("Tout le calendrier de l'équipe →", 'チームの全日程 →')}</a></p>}
 
-  {next[0] && <StakesTable match={next[0]} title="Enjeu du prochain match" />}
+  {next[0] && <StakesTable match={next[0]} title={tr('Enjeu du prochain match', '次の試合の順位への影響')} />}
 
-  <h2>Derniers résultats</h2>
-  {last.length === 0 && <p class="empty card">Pas encore de résultat cette saison.</p>}
+  <h2>{tr('Derniers résultats', '最近の結果')}</h2>
+  {last.length === 0 && <p class="empty card">{tr('Pas encore de résultat cette saison.', '今シーズンの結果はまだありません。')}</p>}
   <div class="stack">{last.map((m) => <MatchCard match={m} />)}</div>
 
-  <h2>Effectif utilisé cette saison</h2>
-  {squad.length === 0 && <p class="empty card">Aucune feuille de match collectée pour l'instant.</p>}
+  <h2>{tr('Effectif utilisé cette saison', '今シーズンの出場選手')}</h2>
+  {squad.length === 0 && <p class="empty card">{tr("Aucune feuille de match collectée pour l'instant.", 'メンバー表はまだ収集されていません。')}</p>}
   {squad.length > 0 && (
     <section class="card scroll-x">
       <table>
-        <thead><tr><th>Joueur</th><th>Poste</th><th>Matchs</th><th>Essais</th></tr></thead>
+        <thead><tr><th>{tr('Joueur', '選手')}</th><th>{tr('Poste', 'ポジション')}</th><th>{tr('Matchs', '試合')}</th><th>{tr('Essais', 'トライ')}</th></tr></thead>
         <tbody>
           {squad.map((x) => (
             <tr>
-              <td><a class="link" href={playerUrl(x.p.id)}>{x.p.name}</a></td>
-              <td class="muted">{x.pos ?? '—'}</td>
+              <td><a class="link" href={L.playerUrl(x.p.id)}>{x.p.name}</a></td>
+              <td class="muted">{L.pos(x.pos) ?? '—'}</td>
               <td>{x.n}</td>
               <td>{x.tries}</td>
             </tr>
@@ -78,12 +82,13 @@ squad.sort((a, b) => {
 
 <script>
   import { getFavorites, setFavorites } from '../../scripts/storage';
+  import { t } from '../../scripts/lang';
   const btn = document.getElementById('fav') as HTMLButtonElement;
   const id = btn.dataset.team!;
   const render = () => {
     const on = getFavorites().has(id);
     btn.setAttribute('aria-pressed', String(on));
-    btn.textContent = on ? '★ Équipe favorite' : '☆ Ajouter aux favoris';
+    btn.textContent = on ? t('★ Équipe favorite', '★ お気に入りチーム') : t('☆ Ajouter aux favoris', '☆ お気に入りに追加');
     btn.classList.toggle('primary', on);
   };
   btn.addEventListener('click', () => {

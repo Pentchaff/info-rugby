@@ -1,14 +1,16 @@
 ---
-import { team, url } from '../lib/data';
 import { placeTone } from '../lib/rules';
-import { matchStakes, ord } from '../lib/stakes';
+import { matchStakes } from '../lib/stakes';
+import { useI18n } from '../lib/i18n';
 import type { Match } from '../lib/types';
 
 interface Props { match: Match; title?: string }
-const { match: m, title = 'Enjeu au classement' } = Astro.props;
-const stakes = matchStakes(m);
-const home = team(m.home.teamId);
-const away = team(m.away.teamId);
+const L = useI18n(Astro);
+const { t, ord } = L;
+const { match: m, title = t('Enjeu au classement', '順位への影響') } = Astro.props;
+const stakes = matchStakes(m, L);
+const home = L.team(m.home.teamId);
+const away = L.team(m.away.teamId);
 const delta = (now: number, next: number) => (next < now ? `▲${now - next}` : next > now ? `▼${next - now}` : '=');
 ---
 {stakes && (
@@ -17,10 +19,10 @@ const delta = (now: number, next: number) => (next < now ? `▲${now - next}` : 
     <section class="card scroll-x">
       <table class="stakes">
         <thead>
-          <tr><th>Si…</th><th>{home.short}</th><th>{away.short}</th></tr>
+          <tr><th>{t('Si…', '結果')}</th><th>{home.short}</th><th>{away.short}</th></tr>
         </thead>
         <tbody>
-          <tr class="now"><td>Aujourd'hui</td><td>{ord(stakes.now.home)}</td><td>{ord(stakes.now.away)}</td></tr>
+          <tr class="now"><td>{t("Aujourd'hui", '現在')}</td><td>{ord(stakes.now.home)}</td><td>{ord(stakes.now.away)}</td></tr>
           {stakes.rows.map((r) => (
             <tr>
               <td>{r.label}</td>
@@ -32,8 +34,8 @@ const delta = (now: number, next: number) => (next < now ? `▲${now - next}` : 
       </table>
     </section>
     <p class="muted small">
-      Places{stakes.scope ? ` ${stakes.scope}` : ''}, si les autres matchs ne sont pas encore joués. Égalités départagées à la différence de points (simplifié).
-      <a class="link" href={url(`classements/#${m.competition}`)}>Simuler toute la journée →</a>
+      {t(`Places${stakes.scope ? ` ${stakes.scope}` : ''}, si les autres matchs ne sont pas encore joués. Égalités départagées à la différence de points (simplifié).`, `他の試合が未消化の場合の順位${stakes.scope ?? ''}。勝点が並んだ場合は得失点差で判定（簡易版）。`)}
+      <a class="link" href={L.url(`classements/#${m.competition}`)}>{t('Simuler toute la journée →', '節全体をシミュレーション →')}</a>
     </p>
   </>
 )}

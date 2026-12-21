@@ -1,9 +1,13 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { url } from '../lib/data';
+// GitHub Pages sert cette seule page 404 pour tout le site : elle parle les deux langues.
 ---
 <Layout title="Page introuvable">
   <h1>Page introuvable</h1>
   <p class="muted">Ce match ou ce joueur n'existe plus dans les données de la saison.</p>
   <p><a class="link" href={url('')}>Retour à l'accueil</a></p>
+  <h2 lang="ja">ページが見つかりません</h2>
+  <p class="muted" lang="ja">この試合または選手は、今シーズンのデータにありません。</p>
+  <p lang="ja"><a class="link" href={url('ja/')}>ホームに戻る</a></p>
 </Layout>

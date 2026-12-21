@@ -2,15 +2,18 @@
 // Tableau final : la Phase finale si la saison régulière s'arrêtait aujourd'hui (projection d'après le classement).
 // L'animation se joue quand le tableau arrive à l'écran (classe « play » posée par la page).
 import TeamLogo from './TeamLogo.astro';
-import { competitionBySlug, matches, matchUrl, team, teamUrl } from '../lib/data';
+import { competitionBySlug, matches } from '../lib/data';
+import { useI18n } from '../lib/i18n';
 import { bracketFor, crossFinalRanking, crossFinals, layout, teamsOf, winnerOf, type BracketNode, type LaidMatch } from '../lib/finals';
-import { ord } from '../lib/stakes';
 import type { StandingGroup } from '../lib/types';
 
 interface Props { slug: string; groups: StandingGroup[] }
 const { slug, groups } = Astro.props;
+const L = useI18n(Astro);
+const { t, ord, matchUrl, teamUrl } = L;
+const team = L.team;
 
-const bracket = bracketFor(slug, groups);
+const bracket = bracketFor(slug, groups, L);
 
 // Nations Championship : un seul tour, chaque place du Nord contre la même place du Sud.
 const crossComp = (competitionBySlug.get(slug)?.groups?.length ?? 0) === 2 && groups.length === 2;
@@ -65,28 +68,32 @@ const show = !!bracket || cross.length > 0;
 ---
 {show && (
   <section class="tf" id={`tf-${slug}`} data-tf data-anim>
-    <h2>{finals.length ? 'Phase finale' : 'Tableau final'}</h2>
+    <h2>{finals.length ? t('Phase finale', '順位決定戦') : t('Tableau final', '決勝トーナメント予想')}</h2>
     <p class="muted small">{finals.length
-      ? (ranking.length ? 'Phase finale terminée : résultats et classement final, Nord et Sud confondus.' : anyPlayed ? 'Phase finale en cours : les scores apparaissent au fil des matchs.' : 'Les affiches de la Phase finale, d\'après le classement final de chaque hémisphère.')
-      : "Les phases finales si la saison régulière s'arrêtait aujourd'hui : une projection d'après le classement, pas un pronostic."}</p>
+      ? (ranking.length
+        ? t('Phase finale terminée : résultats et classement final, Nord et Sud confondus.', '順位決定戦終了：結果と南北合わせた最終順位。')
+        : anyPlayed
+          ? t('Phase finale en cours : les scores apparaissent au fil des matchs.', '順位決定戦の途中：試合ごとにスコアが表示されます。')
+          : t("Les affiches de la Phase finale, d'après le classement final de chaque hémisphère.", '各半球の最終順位にもとづく順位決定戦の組み合わせ。'))
+      : t("Les phases finales si la saison régulière s'arrêtait aujourd'hui : une projection d'après le classement, pas un pronostic.", '今日レギュラーシーズンが終わった場合の決勝トーナメント：現在の順位にもとづく組み合わせで、予想ではありません。')}</p>
 
     {ranking.length > 0 && (
       <div class="card scroll-x ranking">
         <table>
-          <thead><tr><th>#</th><th class="l">Équipe</th><th class="l">Hém.</th><th class="l">Match</th></tr></thead>
+          <thead><tr><th>#</th><th class="l">{t('Équipe', 'チーム')}</th><th class="l">{t('Hém.', '半球')}</th><th class="l">{t('Match', '試合')}</th></tr></thead>
           <tbody>
             {ranking.map((r) => {
-              const t = team(r.teamId);
+              const tm = team(r.teamId);
               const m = r.match;
               const opp = team(m.home.teamId === r.teamId ? m.away.teamId : m.home.teamId);
               const us = m.home.teamId === r.teamId ? m.home.score : m.away.score;
               const them = m.home.teamId === r.teamId ? m.away.score : m.home.score;
               return (
-                <tr data-team={t.id} class:list={[r.place === 1 && 'champ']}>
+                <tr data-team={tm.id} class:list={[r.place === 1 && 'champ']}>
                   <td class="pl">{r.place === 1 ? '🏆' : r.place}</td>
-                  <td class="l"><a href={teamUrl(t.id)} class="rk-t"><TeamLogo team={t} /> {t.name}</a></td>
-                  <td class="l muted small">{groupName(t.id).replace(/^Hémisphère /, '')}</td>
-                  <td class="l small"><a href={matchUrl(m.id)} class="rk-m" title={`${us}-${them} contre ${opp.name}`}>{`${r.draw ? 'N' : r.place % 2 ? 'V' : 'D'} ${us}-${them} · ${opp.short}`}</a></td>
+                  <td class="l"><a href={teamUrl(tm.id)} class="rk-t"><TeamLogo team={tm} /> {tm.name}</a></td>
+                  <td class="l muted small">{L.ja ? L.group(groupName(tm.id)).replace(/半球$/, '') : groupName(tm.id).replace(/^Hémisphère /, '')}</td>
+                  <td class="l small"><a href={matchUrl(m.id)} class="rk-m" title={t(`${us}-${them} contre ${opp.name}`, `${us}-${them} 対${opp.name}`)}>{`${r.draw ? t('N', '分') : r.place % 2 ? t('V', '勝') : t('D', '敗')} ${us}-${them} · ${opp.short}`}</a></td>
                 </tr>
               );
             })}
@@ -112,7 +119,7 @@ const show = !!bracket || cross.length > 0;
                     <span class="seed">{n.seed}</span><TeamLogo team={team(n.teamId)} /><span class="code">{team(n.teamId).short}</span>
                   </a>
                 ) : (
-                  <span class="slot cands" data-teams={teamsOf(n).join(' ')} style={`--t:${tCol(byNode.get(n)!.col) + 0.3}s`} title={`Vainqueur entre ${teamsOf(n).map((id) => team(id).name).join(', ')}`}>
+                  <span class="slot cands" data-teams={teamsOf(n).join(' ')} style={`--t:${tCol(byNode.get(n)!.col) + 0.3}s`} title={t(`Vainqueur entre ${teamsOf(n).map((id) => team(id).name).join(', ')}`, `${teamsOf(n).map((id) => team(id).name).join('、')}の勝者`)}>
                     {teamsOf(n).map((id) => <TeamLogo team={team(id)} />)}
                   </span>
                 ),
@@ -124,27 +131,27 @@ const show = !!bracket || cross.length > 0;
           <div class="extras" style={`--t:${tGlow}s`}>
             {bracket.extras.map((e) => (
               <span class="extra">
-                <span class="muted">{e.label} :</span>
+                <span class="muted">{e.label}{t(' :', '：')}</span>
                 {e.teamIds.map((id) => <a class="ex-t" href={teamUrl(id)} data-teams={id}><TeamLogo team={team(id)} /> {team(id).short}</a>)}
               </span>
             ))}
           </div>
         )}
-        <p class="muted small hint">En grand : les équipes déjà qualifiées pour ce tour. En petit : celles qui peuvent y arriver.</p>
+        <p class="muted small hint">{t('En grand : les équipes déjà qualifiées pour ce tour. En petit : celles qui peuvent y arriver.', '大きいロゴ：このラウンド進出が決まっている（現時点の）チーム。小さいロゴ：勝ち上がる可能性のあるチーム。')}</p>
       </div>
     )}
 
     {cross.length > 0 && (
       <div class="card pad bracket-x">
-        <div class="br-head small muted"><span>{groups[0].name}</span><span></span><span>{groups[1].name}</span></div>
+        <div class="br-head small muted"><span>{L.group(groups[0].name)}</span><span></span><span>{L.group(groups[1].name)}</span></div>
         {cross.map((f) => (
           <div class:list={['br-row', f.rank === 1 && 'final']} style={`--i:${f.rank - 1}`}>
             <a class:list={['br-t', finalOf.get(f.rank) && winnerOf(finalOf.get(f.rank)!) === f.a && 'win']} href={teamUrl(f.a)} data-teams={f.a}><TeamLogo team={team(f.a)} /><span class="nm">{team(f.a).name}</span>{scoreOf(f.rank, f.a) !== null && <span class="sc">{scoreOf(f.rank, f.a)}</span>}</a>
-            <a class="br-mid" href={finalOf.get(f.rank) ? matchUrl(finalOf.get(f.rank)!.id) : undefined}><span class="line l"></span><span class="br-lab">{f.rank === 1 ? 'Finale' : ord(f.rank)}</span><span class="line r"></span></a>
+            <a class="br-mid" href={finalOf.get(f.rank) ? matchUrl(finalOf.get(f.rank)!.id) : undefined}><span class="line l"></span><span class="br-lab">{f.rank === 1 ? t('Finale', '決勝') : ord(f.rank)}</span><span class="line r"></span></a>
             {f.b ? <a class:list={['br-t r', finalOf.get(f.rank) && winnerOf(finalOf.get(f.rank)!) === f.b && 'win']} href={teamUrl(f.b)} data-teams={f.b}>{scoreOf(f.rank, f.b) !== null && <span class="sc">{scoreOf(f.rank, f.b)}</span>}<span class="nm">{team(f.b).name}</span><TeamLogo team={team(f.b)} /></a> : <span></span>}
           </div>
         ))}
-        <p class="muted small hint">Finale entre les deux premiers, puis 2e contre 2e, 3e contre 3e… pour les places suivantes.</p>
+        <p class="muted small hint">{t('Finale entre les deux premiers, puis 2e contre 2e, 3e contre 3e… pour les places suivantes.', '1位同士で決勝、以下2位対2位、3位対3位…で順位を決定。')}</p>
       </div>
     )}
   </section>
