@@ -3,7 +3,7 @@
 // extérieur à droite, tableau de score collé qui suit le défilement, courbe d'écart au score.
 import TeamLogo from './TeamLogo.astro';
 import Medaillon from './Medaillon.astro';
-import { players, positionFr } from '../lib/data';
+import { players, positionFr, team as teamFr } from '../lib/data';
 import { useI18n } from '../lib/i18n';
 import { buildSteps, gapCurve, minuteLabel, shortName, type FilItem, type Side } from '../lib/fil';
 import type { Match, MatchAction } from '../lib/types';
@@ -73,6 +73,31 @@ const boardLabel = (s: (typeof steps)[number]) =>
     : `${minuteLabel(s.item.minute, s.item.added)} · ${s.item.period === 1 ? t('1re mi-temps', '前半') : t('2e mi-temps', '後半')}`;
 const stepScore = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.score : s.item.score);
 const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute : s.item.minute);
+
+// Passages vidéo (SPEC §11.10) : les Actions à retrouver dans le Résumé YouTube (essais, pénalités, drops,
+// essais de pénalité, cartons), décrites en français pour Gemini. k relie la réponse à la carte (data-x).
+const video = m.resume?.embeddable ? m.resume : null;
+const cibles: { k: number; minute: string; quoi: string; score: string }[] = [];
+const kOf = new Map<FilItem, number>();
+if (video) {
+  const eq = (side: Side) => teamFr(m[side].teamId).name;
+  const qui = (it: FilItem) => (it.kind !== 'subs' && it.action.playerId ? `${nameOf(it.action.playerId)} (${eq(it.side)})` : eq(it.side));
+  for (const s of steps) {
+    if (s.step !== 'item') continue;
+    const it = s.item;
+    let quoi: string | null = null;
+    if (it.kind === 'try') quoi = `Essai de ${qui(it)}`;
+    else if (it.kind === 'kick' && it.action.type === 'penaltyTry') quoi = `Essai de pénalité accordé à ${eq(it.side)}`;
+    else if (it.kind === 'kick' && it.action.type === 'penalty') quoi = `Pénalité réussie par ${qui(it)}`;
+    else if (it.kind === 'kick' && it.action.type === 'drop') quoi = `Drop réussi par ${qui(it)}`;
+    else if (it.kind === 'card') quoi = `Carton ${it.action.type === 'red' ? 'rouge' : 'jaune'} pour ${qui(it)}`;
+    if (!quoi) continue;
+    // Score : celui de l'Action elle-même (pour un essai, avant la transformation).
+    const sc = it.kind === 'try' ? it.action.score : it.score;
+    kOf.set(it, cibles.length);
+    cibles.push({ k: cibles.length, minute: `${minuteLabel(it.minute, it.added)}`, quoi, score: `${sc[0]} – ${sc[1]}` });
+  }
+}
 ---
 <section class="fdm" aria-label={t('Fil du match', '試合経過')} data-spoil-id={m.id}>
   <div class="board-wrap">
@@ -87,6 +112,21 @@ const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute :
     </div>
   </div>
 
+  {video && cibles.length > 0 && (
+    <div class="xbar" data-x-video={video.videoId} data-x-title={video.title} data-x-reglages={L.url('reglages/')}>
+      <script type="application/json" set:html={JSON.stringify(cibles)} />
+      <span class="xico" aria-hidden="true">▶</span>
+      <span class="xmsg" aria-live="polite"></span>
+      <button class="xgo btn" type="button" hidden></button>
+    </div>
+    <dialog class="xdlg" aria-label={t("Vidéo de l'action", 'プレーの動画')}>
+      <div class="xhead"><strong class="xtitle"></strong><button class="xclose" type="button" aria-label={t('Fermer', '閉じる')}>✕</button></div>
+      <div class="xframe"></div>
+      <div class="xangles" role="group" aria-label={t('Angles', 'アングル')}></div>
+      <p class="xsrc small muted">{t('Tiré du résumé officiel', '公式ハイライトより')} · {video.channel} · <a class="link" href={`https://www.youtube.com/watch?v=${video.videoId}`} target="_blank" rel="noopener">YouTube</a></p>
+    </dialog>
+  )}
+
   <div class="fil">
     <div class="track" aria-hidden="true"><i class="fill"></i></div>
     {steps.map((s) => {
@@ -95,7 +135,7 @@ const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute :
       const it = s.item;
       const side = it.side;
       const card = (
-        <article class:list={['fc', `k-${it.kind}`, it.kind === 'card' && `k-${it.action.type}`]}>
+        <article class:list={['fc', `k-${it.kind}`, it.kind === 'card' && `k-${it.action.type}`]} data-x={kOf.get(it)}>
           <div class="kh">
             <span class="ico" aria-hidden="true">
               {it.kind === 'try' || (it.kind === 'kick' && it.action.type === 'penaltyTry')
@@ -303,6 +343,27 @@ const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute :
   .curve text { font: 600 10px system-ui, -apple-system, sans-serif; fill: var(--muted); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
   .curve .val { fill: var(--text); font-weight: 800; }
 
+  /* Passages vidéo */
+  .xbar { display: flex; align-items: center; gap: 8px; margin: 10px 0 2px; padding: 8px 12px; border-radius: 12px; background: var(--surface-2); font-size: .85rem; line-height: 1.3; }
+  .xbar[hidden] { display: none; }
+  .xico { color: var(--accent); font-size: .8rem; }
+  .xmsg { flex: 1; min-width: 0; }
+  .xmsg :global(a) { color: var(--accent); }
+  .xgo { flex: none; padding: 5px 10px; font-size: .8rem; }
+  .fc :global(.vid) { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 99px; padding: 5px 10px; font: inherit; font-size: .8rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+  .fc :global(.vid b) { color: var(--accent); }
+  .xdlg { width: min(720px, calc(100vw - 16px)); max-width: none; padding: 0; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+  .xdlg::backdrop { background: rgb(0 0 0 / 60%); }
+  .xhead { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+  .xtitle { flex: 1; min-width: 0; font-size: .95rem; }
+  .xclose { border: 0; background: var(--surface-2); color: var(--text); width: 32px; height: 32px; border-radius: 16px; font-size: 1rem; cursor: pointer; }
+  .xframe { aspect-ratio: 16 / 9; background: #000; }
+  .xframe :global(iframe) { width: 100%; height: 100%; border: 0; display: block; }
+  .xangles { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 0; }
+  .xangles :global(button) { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
+  .xangles :global(button[aria-pressed='true']) { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+  .xsrc { padding: 8px 12px 12px; margin: 0; }
+
   @media (prefers-reduced-motion: reduce) {
     .fdm *, .fdm *::before, .fdm *::after { animation: none !important; transition: none !important; }
     .fc.pre { opacity: 1; transform: none; }
@@ -313,6 +374,8 @@ const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute :
   // Tableau collé : score, minute et joueurs sur le terrain de l'étape au niveau de la lecture.
   // Cartes : apparition animée quand elles entrent à l'écran (sauf « Réduire les animations »).
   import { reveal } from '../scripts/replay';
+  import { initPassages } from '../scripts/passages-ui';
+  initPassages();
   const root = document.querySelector<HTMLElement>('.fdm');
   if (root) {
     const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];

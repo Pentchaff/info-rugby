@@ -84,6 +84,10 @@ _Avoid_: Clé API, token
 Une vidéo de temps forts d'un Match terminé, publiée par une chaîne officielle (LNR, EPCR, Six Nations, World Rugby, FFR, diffuseurs).
 _Avoid_: Highlights, replay, extrait
 
+**Passage**:
+Le moment d'un Résumé qui montre une Action du Fil du match : l'action en direct, puis chacun de ses ralentis (un **Angle** par ralenti). Retrouvé par Gemini sur l'appareil ; le site intègre le lecteur YouTube calé sur ces secondes, sans copier la vidéo.
+_Avoid_: Extrait, clip, snippet, séquence
+
 **Mode replay**:
 Un réglage de l'appareil qui masque les Scores finaux et les Scores en direct partout dans l'app, pour regarder un Match en différé sans connaître le résultat ; le Fil du match ne dévoile alors le score qu'au fur et à mesure qu'on le parcourt.
 _Avoid_: Anti-spoiler, mode sans spoil

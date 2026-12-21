@@ -30,6 +30,7 @@ export const KEYS = {
   revealed: 'ir:revealed',
   memoire: 'ir:memoire', // Jeu de mémoire : boîte de chaque Joueur
   diff: (id: string) => `ir:diff:${id}`,
+  passages: (videoId: string) => `ir:passages:${videoId}`, // Passages des Actions trouvés par Gemini dans un Résumé
 };
 
 export const getFavorites = () => new Set(get<string[]>(KEYS.favorites, []));

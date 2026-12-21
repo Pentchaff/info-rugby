@@ -308,6 +308,18 @@ Demandé le 21 décembre 2026 : une fois les Portraits là, apprendre à reconna
 - **Revoir l'effectif** : la grille des visages avec nom et poste, avec l'option « Cacher les noms » (un appui révèle un nom).
 - **Attribution** : auteur et licence de la photo sous chaque réponse, avec le lien vers Commons.
 
+### 11.10 Passages vidéo des Actions
+
+Demandé le 21 décembre 2026 : revoir chaque essai, pénalité ou carton du Fil du match en vidéo, avec ses différents angles.
+
+- **Source** : le Résumé intégrable du Match (§7). Aucune source gratuite ne publie les caméras une par une ; les **Angles** sont les ralentis que le Résumé enchaîne après l'action.
+- **Trouver les secondes** : Gemini, sur l'appareil, avec la Clé personnelle (ADR 0003). On lui passe l'URL YouTube du Résumé (c'est Google qui lit la vidéo : rien n'est téléchargé, et le blocage de YouTube depuis les serveurs ne joue pas) et la liste des Actions retenues (essais, essais de pénalité, pénalités, drops, cartons) avec minute, Joueur, équipe et score. Il rend, en sortie structurée, le Passage en direct puis chaque ralenti, en MM:SS depuis le début de la vidéo. Basse résolution vidéo (`MEDIA_RESOLUTION_LOW`) pour tenir dans le quota gratuit.
+- **Garde-fous** : bornes lisibles et dans l'ordre, au plus 75 s par Passage, une seule prise en direct, pas de chevauchement, et des Actions dont l'ordre dans la vidéo suit l'ordre du match (plus longue sous-suite croissante). Ce qui ne passe pas est écarté plutôt que montré faux.
+- **Quand** : à l'arrivée du Fil à l'écran, si une Clé est enregistrée et qu'aucune réponse n'est gardée pour ce Résumé. Le résultat est gardé sur l'appareil (`ir:passages:<videoId>`), sans limite de durée : un Résumé ne change pas. Après un échec, pas de nouvel essai automatique pendant 24 h ; un bouton « Réessayer » reste là.
+- **Écran** : un bandeau au-dessus du Fil dit où en est la recherche (« 5 actions sur 11 retrouvées dans le résumé »). Chaque carte retrouvée reçoit un bouton « ▶ Vidéo · n ». Il ouvre le lecteur YouTube officiel intégré (`start`, `end`, `origin`), avec un bouton par Angle : « Direct », « Ralenti 1 », « Ralenti 2 »… Fermer coupe la vidéo. Sans Clé, le bandeau renvoie vers les Réglages.
+- **Droits** : seulement l'intégration du lecteur officiel. Aucune copie, découpe ni image tirée de la vidéo.
+- **Plus tard** : le moteur de vision (dépôt privé, runner) pourra calculer les mêmes Passages en lisant le chrono et le score à l'écran, et les publier pour tous les appareils.
+
 ### Critères d'acceptation V2 (lots 1 à 3)
 
 - [ ] Un Match terminé du Stade Toulousain affiche son Fil du match, cohérent avec le Score final, et ses marqueurs.
