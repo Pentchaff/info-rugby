@@ -35,19 +35,24 @@ export function cached(id: string): DiffCache | null {
 }
 const fresh = (c: DiffCache | null) => !!c && Date.now() - c.at < TTL;
 
-async function generate(prompt: string, grounding: boolean) {
+/** Appel brut de generateContent avec la Clé personnelle ; renvoie le premier candidat. */
+export async function callGemini(body: unknown): Promise<any> {
   const res = await fetch(`${API}/${encodeURIComponent(getModel())}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': getKey() },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      ...(grounding ? { tools: [{ google_search: {} }] } : {}),
-      generationConfig: { temperature: 0 },
-    }),
+    body: JSON.stringify(body),
   });
   const j = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(j?.error?.message ?? `HTTP ${res.status}`);
-  const cand = j?.candidates?.[0];
+  return j?.candidates?.[0];
+}
+
+async function generate(prompt: string, grounding: boolean) {
+  const cand = await callGemini({
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    ...(grounding ? { tools: [{ google_search: {} }] } : {}),
+    generationConfig: { temperature: 0 },
+  });
   const text: string = (cand?.content?.parts ?? []).map((p: any) => p.text ?? '').join('');
   const sources = (cand?.groundingMetadata?.groundingChunks ?? [])
     .map((c: any) => c.web)
