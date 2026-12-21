@@ -87,13 +87,14 @@ const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute :
   </div>
 
   <div class="fil">
+    <div class="track" aria-hidden="true"><i class="fill"></i></div>
     {steps.map((s) => {
       const attrs = { 'data-step': '', 'data-min': stepMinute(s), 'data-h': stepScore(s)[0], 'data-a': stepScore(s)[1], 'data-lbl': boardLabel(s), 'data-on': s.onField.join(','), 'data-dn': s.step === 'item' ? `${s.down.home ?? ''},${s.down.away ?? ''}` : ',' };
       if (s.step === 'sep') return <div class:list={['sep', s.label === 'half' && 'ht']} {...attrs}><span class="num">{sepText(s)}</span></div>;
       const it = s.item;
       const side = it.side;
       const card = (
-        <article class:list={['fc', it.kind, it.kind === 'card' && it.action.type]}>
+        <article class:list={['fc', `k-${it.kind}`, it.kind === 'card' && `k-${it.action.type}`]}>
           <div class="kh">
             <span class="ico" aria-hidden="true">
               {it.kind === 'try' || (it.kind === 'kick' && it.action.type === 'penaltyTry')
@@ -209,6 +210,12 @@ const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute :
   /* L'axe */
   .fil { position: relative; padding: 8px 0 4px; }
   .fil::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--border); }
+  /* Marqueur de lecture : l'axe se remplit jusqu'à l'étape dont le tableau affiche le score */
+  .track { position: absolute; left: 50%; top: 0; bottom: 0; width: 0; z-index: 2; pointer-events: none; }
+  .track .fill { position: absolute; left: -2px; top: 0; width: 4px; height: 0; border-radius: 2px; background: var(--accent); transition: height .3s ease; }
+  .min.cur { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); position: relative; z-index: 3; }
+  .fc.cur { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow); }
+  .fc.cur::after { border-color: var(--accent); }
   .row { display: grid; grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr); align-items: start; padding: 7px 0; position: relative; }
   /* Infériorité numérique : barre jaune ou rouge le long de l'axe, du côté de l'équipe */
   .row[class*='dh-']::before, .row[class*='da-']::after { content: ''; position: absolute; top: 0; bottom: 0; width: 5px; border-radius: 3px; }
@@ -216,10 +223,10 @@ const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute :
   .row[class*='da-']::after { left: calc(50% + 7px); }
   .row.dh-y::before, .row.da-y::after { background: var(--yellow); }
   .row.dh-r::before, .row.da-r::after { background: var(--red); opacity: .6; }
-  .axis { display: flex; justify-content: center; padding-top: 10px; position: relative; z-index: 1; }
+  .axis { display: flex; justify-content: center; padding-top: 10px; position: relative; z-index: 3; }
   .min { min-width: 36px; height: 36px; padding: 0 4px; border-radius: 18px; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--border); font-weight: 800; font-size: .8rem; }
   .min.same { min-width: 12px; width: 12px; height: 12px; border-width: 3px; margin-top: 12px; padding: 0; }
-  .sep { position: relative; display: flex; justify-content: center; padding: 14px 0; }
+  .sep { position: relative; z-index: 3; display: flex; justify-content: center; padding: 14px 0; }
   .sep span { background: var(--accent); color: var(--accent-contrast); font-weight: 700; font-size: .9rem; padding: 7px 14px; border-radius: 99px; box-shadow: var(--shadow); }
   .sep.ht span { background: var(--surface); color: var(--text); border: 2px solid var(--accent); }
 
@@ -320,6 +327,8 @@ const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute :
       el.textContent = v;
       if (!reduce) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
     };
+    const fil = root.querySelector<HTMLElement>('.fil')!;
+    const fill = fil.querySelector<HTMLElement>('.track .fill')!;
     const update = () => {
       const line = Math.max(board.getBoundingClientRect().bottom + 40, innerHeight * 0.5);
       let idx = -1;
@@ -327,6 +336,14 @@ const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute :
       if (idx === curIdx) return;
       curIdx = idx;
       const s = steps[Math.max(0, idx)];
+      // Marqueur de lecture : axe rempli et curseur sur la minute de l'étape courante, carte encadrée.
+      root.querySelectorAll('.cur').forEach((el) => el.classList.remove('cur'));
+      if (idx >= 0) {
+        const dot = s.querySelector<HTMLElement>('.min') ?? s.querySelector<HTMLElement>('span');
+        const y = dot ? dot.getBoundingClientRect().top + dot.offsetHeight / 2 - fil.getBoundingClientRect().top : s.offsetTop;
+        fill.style.height = `${y}px`;
+        s.querySelectorAll('.min, .fc').forEach((el) => el.classList.add('cur'));
+      } else fill.style.height = '0';
       setScore($('home'), idx < 0 ? '0' : s.dataset.h!);
       setScore($('away'), idx < 0 ? '0' : s.dataset.a!);
       $('min').textContent = idx < 0 ? $('min').dataset.kickoff! : s.dataset.lbl!;
@@ -341,6 +358,7 @@ const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute :
     };
     let raf = 0;
     addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }, { passive: true });
+    addEventListener('resize', () => { curIdx = -2; update(); });
     update();
 
     if (!reduce && 'IntersectionObserver' in window) {
