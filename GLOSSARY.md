@@ -92,6 +92,26 @@ _Avoid_: Anti-spoiler, mode sans spoil
 Une chaîne YouTube d'une instance ou d'un Diffuseur, seule source autorisée pour les Résumés.
 _Avoid_: Source vidéo
 
+**Vue du dessus**:
+La reconstitution animée, vue de haut, des positions des joueurs et du ballon pendant un Match, calculée à partir d'une vidéo par le moteur de vision ; en recherche, hors V1 (ADR 0005).
+_Avoid_: Minimap, radar, vue 2D, vue tactique
+
+**Position estimée**:
+Dans la Vue du dessus, la position d'un joueur que la caméra ne montre pas, déduite de sa Fiche de course et des Trajectoires types entre la dernière image où il est vu et la suivante ; affichée pâlie, d'autant plus que l'absence dure.
+_Avoid_: Position fantôme, interpolation
+
+**Fiche de course**:
+Les mesures de déplacement d'un Joueur (vitesse de pointe, vitesse de course habituelle, accélération, secondes observées), enrichies match après match ; au départ, les valeurs moyennes de son poste.
+_Avoid_: Profil physique, stats de course
+
+**Trajectoire type**:
+Un déplacement habituel pour un poste dans une phase de jeu (un ailier qui se replace, un 9 qui rejoint la ruck), appris sur les moments où les joueurs sont vus.
+_Avoid_: Pattern, modèle de déplacement
+
+**Suggestion de nom**:
+Un nom de Joueur proposé par un lecteur pour un point de la Vue du dessus dont l'identité est incertaine.
+_Avoid_: Correction, vote
+
 ### Joueurs
 
 **Joueur**:

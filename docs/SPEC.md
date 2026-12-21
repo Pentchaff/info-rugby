@@ -27,6 +27,7 @@ Issu de la session de grilling du 5 novembre 2026. Le vocabulaire (mots en **gra
 - Joueurs favoris
 - Rugby féminin, rugby à 7, autres championnats (URC, Premiership, Super Rugby…)
 - Stats des saisons antérieures à 2026-27
+- **Vue du dessus** : en recherche, voir §12 et ADR 0005
 
 ## 3. Contraintes générales
 
@@ -302,3 +303,73 @@ Selon les réponses, l'après-match pourra montrer les stats d'équipe et le mei
 - [ ] Un Match à venir affiche la Forme, l'Enjeu au classement et le bouton « Ajouter à mon Agenda ».
 - [ ] Avec le Mode replay, aucun score n'apparaît sur l'accueil, le calendrier ni la page du Match tant qu'on ne le demande pas.
 - [ ] Tout est prêt et testé sur iPhone avant le premier Match du Tournoi des Six Nations 2027.
+## 12. Vue du dessus (en recherche, hors V1, voir ADR 0005)
+
+Issu de la session de grilling du 14 décembre 2026, après la maquette du **Fil du match** (`maquettes/fil-du-match.html`).
+
+### Promesse
+
+- Revoir une action, et à terme tout un Match, sur un terrain vu de haut : les joueurs des deux équipes, le ballon, leurs trajectoires.
+- Viser un schéma lisible, et la fidélité (vraies positions des 30 joueurs) au mieux de ce que la vidéo permet.
+- Revue tactique après le Match. À moyen terme : des ralentis produits peu après l'action. À long terme, une piste de vente aux systèmes d'arbitrage.
+- La fonction pourrait devenir payante. On la mûrit d'abord dans l'app perso, gratuite et sans comptes.
+
+### Source et calcul
+
+- La Vue du dessus se calcule à partir d'une vidéo. Pendant la recherche, on n'utilise que des vidéos gratuites : d'abord les résumés longs officiels (EPCR) ; plus tard un Match complet.
+- Les vidéos sont téléchargées pour la recherche privée, supprimées après calcul, jamais redistribuées. Seules les positions calculées sont gardées.
+- Le calcul tourne sur Google Colab (carte graphique gratuite), dans un dépôt privé séparé. info-rugby ne fait que lire les résultats.
+- La méthode est la vision classique :
+  - détecter les joueurs et les suivre d'image en image ;
+  - séparer les équipes par la couleur du maillot ;
+  - projeter sur le terrain grâce aux lignes visibles (terrain standard de 100 × 70 m, en-buts estimés).
+- Gemini (clé personnelle) sert seulement à ce que la vision classique fait mal :
+  - repérer les ralentis et gros plans du diffuseur, écartés pendant la recherche ;
+  - nommer les phases de jeu ;
+  - nommer les lignes du terrain pour l'étalonnage automatique. La vision trouve les lignes au pixel près, Gemini dit laquelle est la médiane ou les 22 m en s'aidant d'autres images de l'extrait (logo du milieu, poteaux), et la géométrie vérifie et corrige un nommage décalé. Les positions restent toujours calculées par la vision.
+- Le chrono et le score incrustés par le diffuseur sont lus à l'écran. Ils datent chaque extrait en minute de Match et vérifient la correspondance avec le Fil du match.
+- Les positions brutes sont gardées : chaque image, l'horodatage, la confiance de chaque point, à 10 images/s. Le site recevra une version allégée par Match validé (5 images/s, compressée).
+
+### Joueurs hors caméra
+
+- Seuls les joueurs vus ont une position certaine. Les autres ont une **Position estimée**, affichée en grisé : plus le joueur est resté longtemps hors écran, plus le point pâlit (opacité minimale 15 %).
+- L'estimation relie la dernière image où le joueur est vu à la suivante. Elle s'appuie sur sa **Fiche de course** (vitesses observées, enrichies match après match ; au départ, la moyenne du poste) et sur les **Trajectoires types** de son poste dans la phase de jeu. On ne voit donc aucun saut quand le joueur réapparaît.
+- Un halo montre l'incertitude. Il est au plus grand à mi-chemin entre les deux images où le joueur est vu. Il sera retiré à l'essai s'il surcharge l'écran.
+- Sans image suivante (avant la première apparition ou après la dernière), l'incertitude ne fait que croître. Au-delà de 20 s environ, le joueur est placé à la position habituelle de son poste.
+- Le ballon est affiché quand il est détecté. Sinon, il est déduit (porteur, ruck, mêlée) et grisé. Une traînée courte rend les passes et les coups de pied lisibles.
+- La zone filmée par la caméra est dessinée en léger voile, avec un réglage pour la masquer.
+
+### Noms des joueurs
+
+- Le but est de nommer les 30 joueurs, en combinant :
+  - les numéros lus à l'image ;
+  - le poste attendu d'après la Feuille de match ;
+  - les événements (marqueur, cartons, remplacements aux bonnes minutes) ;
+  - la continuité du suivi.
+- Un nom ne s'affiche qu'au-dessus de 80 % de confiance. Sinon, on montre le numéro du poste probable. En touchant le point, on voit « probablement Dupont, 72 % ».
+- Le lecteur peut faire une **Suggestion de nom**. Tant que l'app est familiale, la suggestion est gardée sur l'appareil et envoyée par un e-mail prérempli. Le vote communautaire viendra avec un serveur, quand l'app sera en ligne pour tous.
+
+### Écran
+
+- Un lecteur plein écran, ouvert depuis le Fil du match. On y trouve :
+  - le terrain vu du dessus ;
+  - une frise de 0 à 80 min avec les actions, pour sauter de l'une à l'autre ;
+  - lecture et pause, vitesses ×1, ralenti et ×¼ ;
+  - les noms, qu'on peut toucher.
+- « Revoir » sur une carte du Fil du match ouvre ce lecteur directement sur l'action.
+- En mode replay, le score n'apparaît qu'au fil de la lecture.
+
+### Jalons
+
+1. Un essai du résumé pilote : joueurs vus seulement, couleurs d'équipe, sans noms, terrain calé sur les lignes.
+2. Tout le résumé : calage sur le chrono, ralentis et gros plans écartés.
+3. Positions estimées : Fiches de course, Trajectoires types, halos.
+4. Noms et Suggestions de nom.
+
+Après chaque jalon, la maquette du Fil du match est mise à jour avec le vrai résultat.
+
+### Critère de réussite du pilote
+
+- Match pilote : le premier match de Toulouse en 2026-27 dont le résumé long EPCR est en ligne. À défaut, Exeter – Toulouse 2024-25.
+- Au moins 7 essais sur 10 sont compréhensibles en Vue du dessus seule, sans la vidéo.
+- Quand les lignes du terrain sont visibles, l'erreur de position reste sous 3 m environ, vérifiée à la main sur quelques images.

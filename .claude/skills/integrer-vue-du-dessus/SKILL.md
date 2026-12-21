@@ -18,7 +18,7 @@ Le moteur vit dans le dépôt privé `Pentchaff/info-rugby-vision`. Ce dépôt-c
 - Le lecteur est **chargé à la demande** (« Revoir » sur une carte du Fil du match, ou bouton sur la page match) : le JavaScript client reste limité (SPEC §4). Il dérive de `vdd/lecteur.html` du moteur.
 - Un Match sans fichier `public/vdd/<espnId>.json.gz` affiche la page comme avant, sans message d'erreur.
 - Mobile d'abord : vérifie sur une largeur d'iPhone (390 px) en clair et en sombre, et respecte « Réduire les animations ».
-- Mode replay (SPEC V2) : le lecteur ne dévoile pas le score avant l'action rejouée.
+- Mode replay (SPEC §11.5) : le lecteur ne dévoile pas le score avant l'action rejouée.
 - Les analyses (occupation, distances, vitesses, largeur de défense, phases) ne s'affichent que si le fichier les contient ; jamais de chiffre inventé ou extrapolé côté site.
 
 ## Vérifier
