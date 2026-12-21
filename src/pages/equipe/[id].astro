@@ -25,6 +25,7 @@ const squad = Object.values(players)
     return { p, n: apps.length, tries: apps.reduce((s, a) => s + a.tries, 0), pos: playerPosition(p) };
   })
   .filter((x) => x.n > 0);
+const portraits = squad.filter((x) => x.p.portrait).length;
 const ORDER = ['Pilier', 'Talonneur', '2e ligne', '3e ligne aile', '3e ligne centre', 'Avant', 'Demi de mêlée', "Demi d'ouverture", 'Centre', 'Ailier', 'Arrière', 'Trois-quarts'];
 squad.sort((a, b) => {
   const ia = ORDER.indexOf(a.pos ?? ''), ib = ORDER.indexOf(b.pos ?? '');
@@ -41,6 +42,7 @@ squad.sort((a, b) => {
     </div>
   </section>
   <button class="btn" id="fav" type="button" data-team={t.id} aria-pressed="false">{tr('☆ Ajouter aux favoris', '☆ お気に入りに追加')}</button>
+  {portraits >= 4 && <a class="btn" href={L.url(`memoire/?equipe=${t.id}`)}>{tr('Jeu de mémoire', '顔と名前クイズ')}</a>}
 
   <h2>{tr('Prochains matchs', '今後の試合')}</h2>
   {next.length === 0 && <p class="empty card">{tr('Aucun match programmé.', '予定されている試合はありません。')}</p>}

@@ -297,6 +297,17 @@ Ce que contient le « summary » ESPN d'un Match du Top 14 :
 
 Selon les réponses, l'après-match pourra montrer les stats d'équipe et le meilleur joueur.
 
+### 11.9 Jeu de mémoire
+
+Demandé le 21 décembre 2026 : une fois les Portraits là, apprendre à reconnaître les Joueurs de ses équipes favorites.
+
+- **Page** `/memoire/` (et `/ja/memoire/`), liée depuis « Mes matchs » sur l'accueil et depuis la page de chaque équipe qui a au moins 4 Portraits (`?equipe=…` la présélectionne).
+- **Joueurs proposés** : l'effectif de la saison (au moins un Match collecté avec l'équipe) qui a un Portrait. Les Joueurs avec un simple Médaillon sont laissés de côté : sans visage, rien à retenir. Le build publie `memoire-index.json` ; le filtre sur les favoris se fait sur l'appareil.
+- **Deux sens** : « Visage → nom » (une photo, quatre noms) et « Nom → visage » (un nom et son poste, quatre photos). Les trois leurres sont pris dans la même ligne (avants ou arrières) quand c'est possible. Séries de 10 questions.
+- **Répétition espacée** (boîtes de Leitner, de 0 à 4) : bonne réponse, boîte suivante ; erreur, retour à 0. Les Joueurs jamais vus et ceux des petites boîtes sortent plus souvent. Un Joueur est **retenu** à partir de la boîte 3 ; la page affiche « n visages retenus sur N ». Les boîtes sont stockées sur l'appareil (`ir:memoire`), effaçables d'un bouton.
+- **Revoir l'effectif** : la grille des visages avec nom et poste, avec l'option « Cacher les noms » (un appui révèle un nom).
+- **Attribution** : auteur et licence de la photo sous chaque réponse, avec le lien vers Commons.
+
 ### Critères d'acceptation V2 (lots 1 à 3)
 
 - [ ] Un Match terminé du Stade Toulousain affiche son Fil du match, cohérent avec le Score final, et ses marqueurs.
