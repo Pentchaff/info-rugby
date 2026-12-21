@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-21T07:25:17.664Z",
-  "lastFullAt": "2026-12-21T04:07:30.575Z",
+  "updatedAt": "2026-12-21T17:08:45.083Z",
+  "lastFullAt": "2026-12-21T17:08:45.083Z",
   "season": {
     "start": "2026-08-01T00:00:00.000Z",
     "end": "2027-07-31T23:59:00.000Z",
@@ -52,13 +52,11 @@
     "@CanalplusSport": "UC8ggH3zU61XO0nMskSQwZdA",
     "@LNRofficiel": "UCbFKMZb7vDQ4wl6UIqq4DNw"
   },
-  "errors": [
-    "YouTube @CanalplusSport: HTTP 503 https://www.youtube.com/feeds/videos.xml?channel_id=UC8ggH3zU61XO0nMskSQwZdA"
-  ],
+  "errors": [],
   "lastRun": {
-    "mode": "light",
-    "at": "2026-12-21T07:25:17.664Z",
-    "durationSec": 8
+    "mode": "full",
+    "at": "2026-12-21T17:08:45.083Z",
+    "durationSec": 27
   },
   "doneDays": {
     "top14": [
@@ -1193,5 +1191,5 @@
       "20261218"
     ]
   },
-  "lastFarAt": "2026-12-20T08:23:11.794Z"
+  "lastFarAt": "2026-12-21T17:08:45.083Z"
 }
