@@ -26,6 +26,8 @@ export const KEYS = {
   favorites: 'ir:favs',
   apiKey: 'ir:gemini-key',
   model: 'ir:gemini-model',
+  replay: 'ir:replay',
+  revealed: 'ir:revealed',
   diff: (id: string) => `ir:diff:${id}`,
 };
 

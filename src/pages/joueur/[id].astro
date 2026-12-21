@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { STAT_LABELS, STAT_LABELS_JA, age, cleanTeamLabel, matchById, meta, playerPosition, playerTeams, seasonStats } from '../../lib/data';
+import Medaillon from '../../components/Medaillon.astro';
+import { STAT_LABELS, STAT_LABELS_JA, age, portraitPage, cleanTeamLabel, matchById, meta, playerPosition, playerTeams, seasonStats } from '../../lib/data';
 import { playerPaths } from '../../lib/paths';
 import { useI18n } from '../../lib/i18n';
 import type { ParcoursEntry, Player } from '../../lib/types';
@@ -58,7 +59,7 @@ const smallSample = apps.length < MIN_MATCHES;
 ---
 <Layout title={p.name}>
   <section class="head">
-    {p.headshot ? <img class="photo" src={p.headshot} alt="" width="84" height="84" /> : <div class="photo ph">{p.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</div>}
+    {p.portrait ? <Medaillon playerId={p.id} team={club ?? nation ?? undefined} size={84} /> : p.headshot ? <img class="photo" src={p.headshot} alt="" width="84" height="84" /> : <Medaillon playerId={p.id} team={club ?? nation ?? undefined} size={84} />}
     <div>
       <h1>{p.name}</h1>
       <p class="muted">{[L.pos(pos), a !== null ? t(`${a} ans`, `${a}歳`) : null].filter(Boolean).join(' · ')}</p>
@@ -69,6 +70,14 @@ const smallSample = apps.length < MIN_MATCHES;
       </p>
     </div>
   </section>
+
+  {p.portrait && (
+    <p class="muted small credit">
+      {t('Photo', '写真')} : {p.portrait.author} ·{' '}
+      {p.portrait.licenseUrl ? <a class="link" href={p.portrait.licenseUrl} target="_blank" rel="noopener">{p.portrait.license}</a> : p.portrait.license} ·{' '}
+      <a class="link" href={portraitPage(p)!} target="_blank" rel="noopener">Wikimedia Commons</a>
+    </p>
+  )}
 
   {brief.length > 0 && (
     <section class="card pad brief">
@@ -168,7 +177,7 @@ const smallSample = apps.length < MIN_MATCHES;
             <tr>
               <td>
                 <a class="link" href={L.matchUrl(m.id)}>{m.home.teamId === ap.teamId ? 'vs' : '@'} {opp.name}</a>
-                <div class="muted small">{L.dayShort(m.date)} · {L.comp(m.competition)} · {m.home.score}-{m.away.score}</div>
+                <div class="muted small">{L.dayShort(m.date)} · {L.comp(m.competition)}<span data-spoil> · {m.home.score}-{m.away.score}</span></div>
               </td>
               <td class="muted">{ap.starter ? t(`Titulaire${ap.jersey ? ` (${ap.jersey})` : ''}`, `先発${ap.jersey ? `（${ap.jersey}）` : ''}`) : t('Remplaçant', '途中出場')}</td>
               <td class="muted">{typeof ap.minutes === 'number' ? `${ap.minutes}'` : ''}</td>
@@ -185,6 +194,7 @@ const smallSample = apps.length < MIN_MATCHES;
 <style>
   .head { display: flex; gap: 14px; align-items: center; margin: 6px 0; }
   .head p { margin: 2px 0; }
+  .credit { margin: 8px 0 0; }
   .photo { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; background: var(--surface-2); flex: none; }
   .ph { display: grid; place-items: center; font-weight: 800; font-size: 1.4rem; color: var(--muted); }
   .lane-label { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 10px 0 6px; }

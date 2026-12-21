@@ -3,7 +3,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as espn from './espn.ts';
-import { chooseCandidate, lookupClubLogo, lookupParcours, normName } from './wikidata.ts';
+import { chooseCandidate, lookupClubLogo, lookupFileCredits, lookupImages, lookupParcours, normName } from './wikidata.ts';
 import { fetchFeed, isEmbeddable, resolveChannelId, titleMatches, type FeedVideo } from './youtube.ts';
 import { exists, pool } from './http.ts';
 import { playingTime } from './minutes.ts';
@@ -426,6 +426,33 @@ async function collectParcours() {
   }
 }
 
+// ---------- Portraits (ADR 0007) ----------
+
+/** Image Wikidata (P18) des joueurs qui ont une fiche, avec auteur et licence Commons. Revérifié tous les 30 jours. */
+async function collectPortraits() {
+  const todo = Object.values(players)
+    .filter((p) => p.wikidata?.qid && (!p.portraitCheckedAt || now.getTime() - new Date(p.portraitCheckedAt).getTime() > 30 * D))
+    .slice(0, 1000);
+  log(`portraits à chercher : ${todo.length}`);
+  for (let i = 0; i < todo.length; i += 100) {
+    const batch = todo.slice(i, i + 100);
+    try {
+      const images = await lookupImages(batch.map((p) => p.wikidata!.qid!));
+      const credits = await lookupFileCredits([...new Set(images.values())]);
+      for (const p of batch) {
+        const file = images.get(p.wikidata!.qid!);
+        const c = file ? credits.get(file) : undefined;
+        p.portrait = file && c ? { file, ...c } : null;
+        p.portraitCheckedAt = now.toISOString();
+      }
+    } catch (e) {
+      fail(`portraits (lot ${i / 100 + 1})`, e);
+      break;
+    }
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+}
+
 // ---------- Logos ----------
 
 /**
@@ -572,6 +599,7 @@ async function main() {
   if (mode === 'full') {
     await collectAthletes(leagues);
     await collectParcours();
+    await collectPortraits();
   }
   await collectResumes();
 

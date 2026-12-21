@@ -81,6 +81,7 @@ export interface Team {
   short: string;
   logo: string | null;
   logoCheckedAt?: string; // logo vérifié (ou remplacé) par le collecteur
+  colors?: [string, string]; // couleurs du Médaillon (config/couleurs.json), ajoutées au build
   national: boolean;
   competitions: string[];
 }
@@ -102,6 +103,13 @@ export interface PlayerAppearance {
   red?: number;
 }
 
+export interface Portrait {
+  file: string; // nom du fichier sur Commons, sans « File: »
+  author: string;
+  license: string; // ex. « CC BY-SA 4.0 »
+  licenseUrl: string | null;
+}
+
 export interface ParcoursEntry {
   team: string;
   start: number | null; // année
@@ -114,6 +122,9 @@ export interface Player {
   name: string;
   position: string | null;
   headshot: string | null;
+  /** Portrait sous licence libre (Wikimedia Commons, image P18 de Wikidata) : ADR 0007. */
+  portrait?: Portrait | null;
+  portraitCheckedAt?: string;
   birthDate: string | null;
   infoFetchedAt: string | null;
   wikidata: { qid: string | null; checkedAt: string; parcours: ParcoursEntry[] } | null;

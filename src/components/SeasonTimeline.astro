@@ -69,13 +69,13 @@ const stateLabel = L.ja ? ({ done: '終了', live: '開催中', next: '次節', 
             {j.matches.map((m, k) => {
               const done = m.status === 'final';
               return (
-                <a class:list={['mm', done && 'done']} href={L.matchUrl(m.id)} data-teams={`${m.home.teamId} ${m.away.teamId}`} style={`--k:${k}`} {...liveAttrs(m)}>
+                <a class:list={['mm', done && 'done']} href={L.matchUrl(m.id)} data-teams={`${m.home.teamId} ${m.away.teamId}`} style={`--k:${k}`} {...liveAttrs(m)} data-spoil-id={done ? m.id : undefined}>
                   <span class="side"><TeamLogo team={team(m.home.teamId)} /><span class="c">{team(m.home.teamId).short}</span></span>
                   <span class="mid">
-                    {done ? <strong>{m.home.score}–{m.away.score}</strong> : (
+                    {done ? <><strong data-spoil>{m.home.score}–{m.away.score}</strong><span class="spoil-mask" role="button" tabindex="0">{t('Masqué', '非表示')}</span></> : (
                       <>
                         <span class="lv-hide">{fWd.format(new Date(m.date))}<br />{kickoff(m.date)}</span>
-                        <span class="lv-only"><strong class="lvs"><span data-live-score="home">0</span>–<span data-live-score="away">0</span></strong><br /><span class="lvc" data-live-clock="short">{t('En cours', '試合中')}</span></span>
+                        <span class="lv-only"><strong class="lvs" data-spoil><span data-live-score="home">0</span>–<span data-live-score="away">0</span></strong><br /><span class="lvc" data-live-clock="short">{t('En cours', '試合中')}</span></span>
                       </>
                     )}
                   </span>

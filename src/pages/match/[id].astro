@@ -6,6 +6,7 @@ import { matchPaths } from '../../lib/paths';
 import { useI18n } from '../../lib/i18n';
 import StakesTable from '../../components/StakesTable.astro';
 import FilDuMatch from '../../components/FilDuMatch.astro';
+import ReplaySwitch from '../../components/ReplaySwitch.astro';
 import { currentRank, groupFor } from '../../lib/stakes';
 import type { LineupEntry, Match } from '../../lib/types';
 
@@ -41,14 +42,14 @@ const rankText = (r: number, id: string) => (L.ja ? `${rankIn(id)} ${ord(r)}` : 
 ---
 <Layout title={`${home.name} - ${away.name}`}>
   <p class="badge">{L.comp(m.competition)}{m.round ? ` · ${m.round}` : ''}</p>
-  <section class="card pad head" {...liveAttrs(m)}>
+  <section class="card pad head" {...liveAttrs(m)} data-spoil-id={m.id}>
     <a href={L.teamUrl(home.id)} class="side"><TeamLogo team={home} size="lg" /><strong>{home.name}</strong>{rankH && <span class="muted small">{rankText(rankH, home.id)}</span>}</a>
     <div class="center">
       {final || m.status === 'live'
-        ? <div class="big"><span data-live-score="home">{m.home.score ?? '–'}</span> <span class="muted">-</span> <span data-live-score="away">{m.away.score ?? '–'}</span></div>
+        ? <><div class="big" data-spoil><span data-live-score="home">{m.home.score ?? '–'}</span> <span class="muted">-</span> <span data-live-score="away">{m.away.score ?? '–'}</span></div><span class="spoil-mask big-mask" role="button" tabindex="0">{t('Score masqué · toucher pour voir', 'スコア非表示・タップで表示')}</span></>
         : <>
             <div class="big lv-hide">{L.time(m.date)}</div>
-            <div class="big lv-only"><span data-live-score="home">0</span> <span class="muted">-</span> <span data-live-score="away">0</span></div>
+            <div class="big lv-only" data-spoil><span data-live-score="home">0</span> <span class="muted">-</span> <span data-live-score="away">0</span></div>
           </>}
       <div class="muted small">{L.day(m.date)}{L.ja && !final && '（日本時間）'}</div>
       {final && <div class="state">{t('Terminé', '試合終了')}</div>}
@@ -61,6 +62,7 @@ const rankText = (r: number, id: string) => (L.ja ? `${rankIn(id)} ${ord(r)}` : 
     <a href={L.teamUrl(away.id)} class="side"><TeamLogo team={away} size="lg" /><strong>{away.name}</strong>{rankA && <span class="muted small">{rankText(rankA, away.id)}</span>}</a>
   </section>
   {m.venue && <p class="muted small center-text">📍 {m.venue}</p>}
+  {final && <ReplaySwitch compact />}
 
   <StakesTable match={m} />
 
@@ -112,7 +114,9 @@ const rankText = (r: number, id: string) => (L.ja ? `${rankIn(id)} ${ord(r)}` : 
   {m.scorers.length > 0 && (
     <>
       <h2>{t('Marqueurs', '得点者')}</h2>
-      <section class="card pad two">
+      <div data-spoil-id={m.id}>
+      <span class="spoil-mask" role="button" tabindex="0">{t('Marqueurs masqués · toucher pour voir', '得点者非表示・タップで表示')}</span>
+      <section class="card pad two" data-spoil>
         {[home, away].map((tm) => (
           <div>
             <h3>{tm.name}</h3>
@@ -125,6 +129,7 @@ const rankText = (r: number, id: string) => (L.ja ? `${rankIn(id)} ${ord(r)}` : 
           </div>
         ))}
       </section>
+      </div>
     </>
   )}
 
@@ -164,6 +169,7 @@ const rankText = (r: number, id: string) => (L.ja ? `${rankIn(id)} ${ord(r)}` : 
   .center { text-align: center; }
   .center-text { text-align: center; }
   .big { font-size: 1.9rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .big-mask { margin: 6px auto 2px; max-width: 9em; text-align: center; }
   .state { font-size: .75rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
   .state.live { color: var(--live); }
   .diff-name { font-size: 1.1rem; }

@@ -30,6 +30,12 @@ for (const t of Object.values(teams)) {
   if (override) t.logo = override;
   else if (!t.national && t.logo && /\/countries\//.test(t.logo)) t.logo = null; // drapeau à la place d'un logo de club
 }
+// Couleurs des Médaillons : config/couleurs.json (clé = nom ESPN normalisé).
+const colorConfig: Record<string, [string, string]> = read(join(ROOT, 'config'), 'couleurs.json', { couleurs: {} as Record<string, [string, string]> }).couleurs;
+for (const t of Object.values(teams)) {
+  const c = colorConfig[keyOf(t.espnName)];
+  if (c) t.colors = c;
+}
 export const players: Record<string, Player> = read(DATA, 'players.json', {});
 export const standings: Record<string, StandingGroup[]> = read(DATA, 'standings.json', {});
 /** Fil du match par identifiant de Match (SPEC §11.1) ; absent si ESPN n'a pas de chronologie fiable. */
@@ -188,6 +194,13 @@ export function diffusion(m: Match): { name: string; source: DiffusionSource } {
 }
 
 // ---------- Équipes / joueurs ----------
+
+/** Vignette du Portrait servie par Wikimedia Commons (ADR 0007), ou null. */
+export const portraitUrl = (p: Player | undefined, width = 120): string | null =>
+  p?.portrait ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(p.portrait.file)}?width=${width}` : null;
+/** Page du fichier sur Commons (attribution). */
+export const portraitPage = (p: Player): string | null =>
+  p.portrait ? `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.portrait.file.replace(/ /g, '_'))}` : null;
 
 export const team = (id: string): Team =>
   teams[id] ?? { id, name: 'À déterminer', espnName: '', short: '?', logo: null, national: false, competitions: [] };

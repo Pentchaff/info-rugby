@@ -96,3 +96,48 @@ export async function lookupClubLogo(names: string[]): Promise<string | null> {
   const v: string | undefined = j?.results?.bindings?.[0]?.logo?.value;
   return v ? `${v.replace(/^http:/, 'https:')}?width=128` : null;
 }
+
+// ---------- Portraits (ADR 0007) ----------
+
+const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
+
+/** Image principale (P18) de fiches Wikidata : qid → nom de fichier Commons. */
+export async function lookupImages(qids: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  if (!qids.length) return out;
+  const query = `SELECT ?item ?img WHERE { VALUES ?item { ${qids.map((q) => `wd:${q}`).join(' ')} } ?item wdt:P18 ?img . }`;
+  const j = await fetchJson(`${ENDPOINT}?format=json&query=${encodeURIComponent(query)}`, { headers: { Accept: 'application/sparql-results+json' } });
+  for (const b of j?.results?.bindings ?? []) {
+    const qid = String(b.item.value).split('/').pop()!;
+    const file = decodeURIComponent(String(b.img.value).split('/Special:FilePath/').pop() ?? '').replace(/_/g, ' ');
+    if (file && !out.has(qid)) out.set(qid, file);
+  }
+  return out;
+}
+
+const stripHtml = (s: string) => s.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim();
+
+/** Licence libre ? On écarte tout ce qui n'est pas une licence ouverte connue (usage loyal, droits réservés…). */
+export const isFreeLicense = (name: string) => /^(cc[ -]?(by|0|zero)|cc-by|public domain|pd|gfdl|attribution)/i.test(name.trim()) && !/\bnc\b|\bnd\b|non-?commercial|no ?deriv|fair use|non-?free/i.test(name);
+
+/** Auteur et licence de fichiers Commons (50 au plus par appel). Seuls les fichiers sous licence libre sont rendus. */
+export async function lookupFileCredits(files: string[]): Promise<Map<string, { author: string; license: string; licenseUrl: string | null }>> {
+  const out = new Map<string, { author: string; license: string; licenseUrl: string | null }>();
+  for (let i = 0; i < files.length; i += 50) {
+    const batch = files.slice(i, i + 50);
+    const u = `${COMMONS_API}?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist|LicenseShortName|LicenseUrl&titles=${encodeURIComponent(batch.map((f) => `File:${f}`).join('|'))}`;
+    const j = await fetchJson(u);
+    // Commons normalise les titres (espaces, majuscule initiale) : on retrouve le nom demandé.
+    const asked = new Map<string, string>();
+    for (const f of batch) asked.set(`File:${f}`, f);
+    for (const n of j?.query?.normalized ?? []) if (asked.has(n.from)) asked.set(n.to, asked.get(n.from)!);
+    for (const p of j?.query?.pages ?? []) {
+      const md = p?.imageinfo?.[0]?.extmetadata ?? {};
+      const license = stripHtml(String(md.LicenseShortName?.value ?? ''));
+      const file = asked.get(p.title) ?? String(p.title).replace(/^File:/, '');
+      if (!license || !isFreeLicense(license)) continue;
+      out.set(file, { author: stripHtml(String(md.Artist?.value ?? '')) || 'Auteur inconnu', license, licenseUrl: md.LicenseUrl?.value ?? null });
+    }
+  }
+  return out;
+}

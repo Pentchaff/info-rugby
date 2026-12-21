@@ -1,6 +1,7 @@
 import { applyCachedBroadcasters } from './gemini';
 import { startLive } from './live';
 import { t } from './lang';
+import { initReplay } from './replay';
 
 // « mis à jour il y a X min »
 const upd = document.querySelector<HTMLElement>('[data-updated]');
@@ -17,6 +18,7 @@ if (upd?.dataset.updated) {
   upd.textContent = t(`Données mises à jour ${txt}`, `データ更新：${txt}`);
 }
 
+initReplay();
 applyCachedBroadcasters();
 startLive();
 

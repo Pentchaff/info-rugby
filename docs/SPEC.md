@@ -247,7 +247,8 @@ Plus tard, s'il faut un petit serveur gratuit (nouvel ADR) : notifications push,
 
 - La collecte lit l'image Wikidata (P18) des Joueurs qui ont une fiche Wikidata, et garde le fichier Commons, l'auteur et la licence.
 - L'app affiche une vignette servie par Commons, avec l'attribution sur la Fiche joueur.
-- Sans Portrait, l'app affiche un **Médaillon** : couleurs du club (à ajouter dans `config/teams.json`), numéro de maillot et initiales.
+- Sans Portrait, l'app affiche un **Médaillon** : couleurs du club (`config/couleurs.json`), numéro de maillot et initiales.
+- Seules les licences ouvertes sont gardées (CC BY, CC BY-SA, CC0, domaine public, GFDL) ; NC, ND et usage loyal sont écartés. L'image est revérifiée tous les 30 jours.
 - **À mesurer** : la part des Joueurs du Stade Toulousain et du XV de France qui ont un Portrait.
 
 ### 11.4 Avant-match
@@ -267,7 +268,8 @@ Sur la page d'un Match à venir :
 - Un interrupteur dans les Réglages et sur la page match, stocké sur l'appareil.
 - Une fois activé, les Scores (final et en direct) sont masqués partout : accueil, calendrier, classements, équipe. Ils sont remplacés par « Terminé · score masqué » ; un appui révèle le score d'un Match.
 - Sur la page match, le tableau collé en haut ne dévoile le score qu'au fil du défilement du Fil du match.
-- **À trancher** : faut-il masquer aussi les classements, ou simplement prévenir qu'ils trahissent le résultat ?
+- Classements : on prévient seulement (bandeau en mode replay) ; les scores du Tableau final et de la frise des journées sont masqués.
+- Un Match révélé (appui sur « Score masqué », ou Fil du match parcouru jusqu'au coup de sifflet) le reste sur l'appareil, jusqu'au prochain changement de mode.
 
 ### 11.6 Diffuseurs sans Clé personnelle
 

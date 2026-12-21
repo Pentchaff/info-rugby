@@ -2,9 +2,10 @@
 // Fil du match (SPEC §11.1, maquette maquettes/fil-du-match.html) : axe central, domicile à gauche,
 // extérieur à droite, tableau de score collé qui suit le défilement, courbe d'écart au score.
 import TeamLogo from './TeamLogo.astro';
+import Medaillon from './Medaillon.astro';
 import { players, positionFr } from '../lib/data';
 import { useI18n } from '../lib/i18n';
-import { buildSteps, gapCurve, initials, minuteLabel, shortName, type FilItem, type Side } from '../lib/fil';
+import { buildSteps, gapCurve, minuteLabel, shortName, type FilItem, type Side } from '../lib/fil';
 import type { Match, MatchAction } from '../lib/types';
 
 interface Props { match: Match; actions: MatchAction[] }
@@ -73,7 +74,7 @@ const boardLabel = (s: (typeof steps)[number]) =>
 const stepScore = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.score : s.item.score);
 const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute : s.item.minute);
 ---
-<section class="fdm" aria-label={t('Fil du match', '試合経過')}>
+<section class="fdm" aria-label={t('Fil du match', '試合経過')} data-spoil-id={m.id}>
   <div class="board-wrap">
     <div class="board" aria-live="polite">
       <div class="bt home"><TeamLogo team={T.home} /><span class="nm"><span>{T.home.short}</span><span class="man" data-man="home" hidden></span></span></div>
@@ -110,7 +111,7 @@ const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute :
           {it.kind !== 'subs' && it.action.playerId && (
             <>
               <div class="who">
-                <span class="med" aria-hidden="true">{players[it.action.playerId]?.headshot ? <img src={players[it.action.playerId]!.headshot!} alt="" loading="lazy" /> : initials(nameOf(it.action.playerId))}{jersey(it.action.playerId) && <span class="no">{jersey(it.action.playerId)}</span>}</span>
+                <Medaillon playerId={it.action.playerId} team={T[side]} jersey={jersey(it.action.playerId)} side={side} />
                 <span class="p">{post(it.action.playerId)}</span>
               </div>
               <div class="pn">{linked(it.action.playerId) ? <a href={playerUrl(it.action.playerId)}>{nameOf(it.action.playerId)}</a> : nameOf(it.action.playerId)}</div>
@@ -151,7 +152,8 @@ const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute :
   </div>
 
   <h3 class="c-title">{t('Écart au score', '点差の推移')}</h3>
-  <figure class="card pad curve">
+  <span class="spoil-mask" role="button" tabindex="0">{t('Mode replay : la courbe s’affiche au coup de sifflet final. Toucher pour la voir', 'リプレイモード：グラフは試合終了時に表示されます。タップで表示')}</span>
+  <figure class="card pad curve" data-spoil>
     <svg viewBox={`0 0 ${W} ${H + 16}`} role="img" aria-label={L.ja
       ? `点差の推移。${leads.home ? `${T.home.name}の最大リード${leads.home[1]}点（${leads.home[0]}分）。` : ''}${leads.away ? `${T.away.name}の最大リード${-leads.away[1]}点（${leads.away[0]}分）。` : ''}`
       : `Écart au score minute par minute. ${leads.home ? `${T.home.name} a mené de ${leads.home[1]} points au plus (${leads.home[0]}e).` : ''} ${leads.away ? `${T.away.name} a mené de ${-leads.away[1]} points au plus (${leads.away[0]}e).` : ''}`}>
@@ -248,11 +250,6 @@ const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute :
   .who { display: flex; align-items: center; gap: 9px; margin-top: 8px; }
   .who .p { font-size: .8rem; color: var(--muted); line-height: 1.2; }
   .pn { font-weight: 700; font-size: .95rem; line-height: 1.2; margin-top: 6px; overflow-wrap: break-word; }
-  .med { --s: 40px; width: var(--s); height: var(--s); flex: none; border-radius: 50%; position: relative; display: grid; place-items: center; font-weight: 800; font-size: .85rem; color: #fff; box-shadow: 0 0 0 2px var(--surface); }
-  .home .med { background: var(--c-home); }
-  .away .med { background: var(--c-away); color: #1a1406; }
-  .med img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-  .med .no { position: absolute; right: -5px; bottom: -4px; min-width: 19px; height: 19px; padding: 0 4px; border-radius: 99px; display: grid; place-items: center; font-size: .68rem; border: 2px solid var(--surface); background: var(--text); color: var(--surface); }
   .conv { margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--border); font-size: .82rem; line-height: 1.3; display: flex; gap: 6px; }
   .conv .ok { color: var(--in); font-weight: 800; }
   .conv .ko { color: var(--muted); font-weight: 800; }
@@ -315,6 +312,7 @@ const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute :
 <script>
   // Tableau collé : score, minute et joueurs sur le terrain de l'étape au niveau de la lecture.
   // Cartes : apparition animée quand elles entrent à l'écran (sauf « Réduire les animations »).
+  import { reveal } from '../scripts/replay';
   const root = document.querySelector<HTMLElement>('.fdm');
   if (root) {
     const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
@@ -335,6 +333,8 @@ const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute :
       for (let i = 0; i < steps.length; i++) { if (steps[i].getBoundingClientRect().top < line) idx = i; else break; }
       if (idx === curIdx) return;
       curIdx = idx;
+      // Mode replay : arrivé au coup de sifflet final, le Match est dévoilé (en-tête, courbe, marqueurs).
+      if (idx === steps.length - 1 && document.documentElement.classList.contains('replay')) reveal(root.dataset.spoilId!);
       const s = steps[Math.max(0, idx)];
       // Marqueur de lecture : axe rempli et curseur sur la minute de l'étape courante, carte encadrée.
       root.querySelectorAll('.cur').forEach((el) => el.classList.remove('cur'));

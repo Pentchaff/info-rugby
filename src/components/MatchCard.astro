@@ -20,7 +20,7 @@ const rA = showRanks ? currentRank(m.competition, m.away.teamId) : null;
 const winner = final && m.home.score !== null && m.away.score !== null
   ? (m.home.score > m.away.score ? 'home' : m.away.score > m.home.score ? 'away' : null) : null;
 ---
-<a href={L.matchUrl(m.id)} class="match card" data-match-id={m.id} data-teams={`${m.home.teamId} ${m.away.teamId}`} data-comp={m.competition} data-date={m.date} {...liveAttrs(m)}>
+<a href={L.matchUrl(m.id)} class="match card" data-match-id={m.id} data-teams={`${m.home.teamId} ${m.away.teamId}`} data-comp={m.competition} data-date={m.date} {...liveAttrs(m)} data-spoil-id={final || m.status === 'live' ? m.id : undefined}>
   <div class="meta">
     {showCompetition && <span class="badge">{L.comp(m.competition)}</span>}
     {m.round && <span class="muted small">{m.round}</span>}
@@ -29,13 +29,13 @@ const winner = final && m.home.score !== null && m.away.score !== null
     <div class="teams">
       <div class:list={['t', winner === 'home' && 'win', winner === 'away' && 'lose']}>
         <TeamLogo team={home} /><span class="name">{home.name}{rH && <span class="rank"> {ord(rH)}</span>}</span>
-        {final && <span class="score">{m.home.score}</span>}
-        {upcoming && <span class:list={['score', m.status !== 'live' && 'lv-only']} data-live-score="home">{m.home.score ?? 0}</span>}
+        {final && <span class="score" data-spoil>{m.home.score}</span>}
+        {upcoming && <span class:list={['score', m.status !== 'live' && 'lv-only']} data-spoil data-live-score="home">{m.home.score ?? 0}</span>}
       </div>
       <div class:list={['t', winner === 'away' && 'win', winner === 'home' && 'lose']}>
         <TeamLogo team={away} /><span class="name">{away.name}{rA && <span class="rank"> {ord(rA)}</span>}</span>
-        {final && <span class="score">{m.away.score}</span>}
-        {upcoming && <span class:list={['score', m.status !== 'live' && 'lv-only']} data-live-score="away">{m.away.score ?? 0}</span>}
+        {final && <span class="score" data-spoil>{m.away.score}</span>}
+        {upcoming && <span class:list={['score', m.status !== 'live' && 'lv-only']} data-spoil data-live-score="away">{m.away.score ?? 0}</span>}
       </div>
     </div>
     <div class="when">
@@ -47,6 +47,7 @@ const winner = final && m.home.score !== null && m.away.score !== null
       {m.status === 'scheduled' && <span class="time lv-hide">{L.time(m.date)}</span>}
       {upcoming && <span class="lv-err">{t('Direct indisponible', '速報取得不可')}</span>}
       {(showDate || final) && <span class="muted small">{L.dayShort(m.date)}</span>}
+      {(final || m.status === 'live') && <span class="spoil-mask" role="button" tabindex="0">{t('Score masqué', 'スコア非表示')}</span>}
     </div>
   </div>
   {!final && m.status !== 'canceled' && (
@@ -68,6 +69,8 @@ const winner = final && m.home.score !== null && m.away.score !== null
   .t .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .t .score { font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; min-width: 2ch; text-align: right; }
   .t.lose { color: var(--muted); font-weight: 500; }
+  /* Mode replay : le vainqueur ne se devine pas à la mise en forme. */
+  :global(html.replay) .match:not(.revealed) .t.lose { color: inherit; font-weight: 600; }
   .rank { color: var(--muted); font-weight: 500; font-size: .78rem; }
   .when { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 64px; text-align: right; border-left: 1px solid var(--border); padding-left: 12px; }
   .time { font-weight: 800; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
