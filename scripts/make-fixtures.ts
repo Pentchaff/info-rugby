@@ -1,7 +1,7 @@
 // Génère un jeu de données fictif (fixtures/data) pour développer sans réseau :
 //   npx tsx scripts/make-fixtures.ts && DATA_DIR=fixtures/data npm run dev
 import { mkdirSync, writeFileSync } from 'node:fs';
-import type { Match, Meta, Player, StandingGroup, Team } from '../src/lib/types.ts';
+import type { Match, MatchAction, Meta, Player, StandingGroup, Team } from '../src/lib/types.ts';
 
 const out = 'fixtures/data';
 mkdirSync(out, { recursive: true });
@@ -42,6 +42,29 @@ names.forEach((n, i) => {
   players[id] = p;
 });
 t9501.scorers = [{ playerId: '5004', teamId: '200', tries: 2, points: 10 }, { playerId: '5002', teamId: '200', tries: 0, points: 11 }];
+// Joueurs sud-africains fictifs (pour le Fil du match de 9501).
+['Siya Kolisi', 'Handré Pollard', 'Cheslin Kolbe', 'Eben Etzebeth', 'Damian de Allende', 'Kurt-Lee Arendse', 'Malcolm Marx', 'Faf de Klerk'].forEach((n, i) => {
+  const id = String(6000 + i);
+  players[id] = { id, name: n, position: null, headshot: null, birthDate: null, infoFetchedAt: 'x', wikidata: null, appearances: [{ matchId: '9501', teamId: '202', starter: i < 6, jersey: [6, 10, 14, 4, 12, 11, 16, 21][i], tries: 0, points: 0, stats: {} }] };
+  t9501.lineups!.away.push({ playerId: id, jersey: [6, 10, 14, 4, 12, 11, 16, 21][i], starter: i < 6, position: null });
+});
+// Fil du match fictif de 9501 (31-27) : tous les types de cartes (essai transformé ou non, essai de pénalité,
+// pénalité, drop, jaune, rouge, changements groupés).
+const pts: Record<string, number> = { try: 5, penaltyTry: 7, conversion: 2, penalty: 3, drop: 3 };
+const raw: [number, 1 | 2, 'home' | 'away', MatchAction['type'], string | null, string?][] = [
+  [5, 1, 'home', 'try', '5004'], [6, 1, 'home', 'conversion', '5002'], [12, 1, 'home', 'penalty', '5002'],
+  [18, 1, 'away', 'try', '6002'], [18, 1, 'away', 'conversion', '6001'], [28, 1, 'home', 'try', '5005'],
+  [33, 1, 'away', 'penalty', '6001'], [45, 2, 'away', 'try', '6000'], [46, 2, 'away', 'conversion', '6001'],
+  [49, 2, 'away', 'yellow', '6003'], [50, 2, 'home', 'penaltyTry', null], [52, 2, 'home', 'off', '5008'], [52, 2, 'home', 'on', '5013', '5008'],
+  [52, 2, 'home', 'off', '5009'], [52, 2, 'home', 'on', '5014', '5009'], [55, 2, 'away', 'try', '6005'], [60, 2, 'away', 'off', '6000'],
+  [60, 2, 'away', 'on', '6006', '6000'], [60, 2, 'away', 'off', '6007'], [61, 2, 'home', 'drop', '5003'], [65, 2, 'home', 'red', '5006'],
+  [70, 2, 'home', 'penalty', '5002'], [72, 2, 'away', 'try', '6002'], [77, 2, 'home', 'penalty', '5002'],
+];
+const sc: [number, number] = [0, 0];
+const fil: MatchAction[] = raw.map(([minute, period, side, type, playerId, replaces]) => {
+  sc[side === 'home' ? 0 : 1] += pts[type] ?? 0;
+  return { minute, period, side, type, playerId, ...(replaces ? { replaces } : {}), score: [sc[0], sc[1]] };
+});
 const standings: Record<string, StandingGroup[]> = { top14: [{ name: null, rows: Object.keys(teams).filter((t) => !teams[t].national).map((t, i) => ({ teamId: t, rank: i + 1, played: 9, won: 9 - i, drawn: 0, lost: i, diff: 80 - i * 20, bonus: 3, points: 40 - i * 4 })) }] };
 const meta: Meta = { updatedAt: new Date(now - 12 * 60_000).toISOString(), lastFullAt: new Date(now - 2 * H).toISOString(), season: { start: '2026-08-01', end: '2027-07-31', label: '2026-27' }, leagues: { top14: { espnId: '270559', espnName: 'Top 14', matches: 32 } }, youtubeChannels: {}, errors: ['exemple : avertissement fictif'], lastRun: null };
 const w = (f: string, d: unknown) => writeFileSync(`${out}/${f}`, JSON.stringify(d, null, 1));
@@ -50,6 +73,7 @@ w('teams.json', teams);
 w('players.json', players);
 w('standings.json', standings);
 w('meta.json', meta);
+w('fil-du-match.json', { '9501': fil });
 // Classement World Rugby fictif (points inventés).
 w('rankings.json', { fetchedAt: new Date(now).toISOString(), effective: '2026-12-01', entries: ['South Africa', 'Ireland', 'New Zealand', 'France', 'England', 'Argentina', 'Australia', 'Scotland', 'Italy', 'Fiji', 'Wales', 'Georgia'].map((name, i) => ({ pos: i + 1, prevPos: i + 1, pts: 92 - i * 2.5, prevPts: 92 - i * 2.5, name, abbr: null })) });
 console.log('fixtures écrites dans', out);

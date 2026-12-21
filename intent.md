@@ -34,7 +34,7 @@ Le MVP v1 est atteint quand, pour les matchs du **Stade Toulousain en Champions 
    - carte d'occupation du terrain par équipe ;
    - par essai : distance parcourue par l'attaque, vitesse de pointe, largeur de la ligne de défense ;
    - phases de jeu nommées (ruck, mêlée, touche, jeu au pied, jeu courant) sur la frise de l'action.
-4. **Qualité** (repris du critère du pilote, SPEC §11) : au moins 7 essais sur 10 compréhensibles en Vue du dessus seule ; erreur de position sous 3 m environ quand les lignes sont visibles.
+4. **Qualité** (repris du critère du pilote, SPEC §12) : au moins 7 essais sur 10 compréhensibles en Vue du dessus seule ; erreur de position sous 3 m environ quand les lignes sont visibles.
 5. **Contraintes inchangées** : 0 €/mois, pas de comptes, français, mobile d'abord, aucune clé dans le dépôt public.
 
 ### Hors MVP v1 (non-objectifs)

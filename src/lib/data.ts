@@ -1,7 +1,7 @@
 // Chargement des données au moment du build (pages pré-générées).
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import type { CompetitionConfig, Match, Meta, Player, StandingGroup, Team, WorldRanking } from './types';
+import type { CompetitionConfig, Match, MatchAction, Meta, Player, StandingGroup, Team, WorldRanking } from './types';
 
 const ROOT = process.cwd();
 const DATA = resolve(ROOT, process.env.DATA_DIR ?? 'data');
@@ -32,6 +32,8 @@ for (const t of Object.values(teams)) {
 }
 export const players: Record<string, Player> = read(DATA, 'players.json', {});
 export const standings: Record<string, StandingGroup[]> = read(DATA, 'standings.json', {});
+/** Fil du match par identifiant de Match (SPEC §11.1) ; absent si ESPN n'a pas de chronologie fiable. */
+export const fils: Record<string, MatchAction[]> = read(DATA, 'fil-du-match.json', {});
 // ---------- Doublons d'équipes ESPN ----------
 // ESPN utilise parfois un second identifiant pour un même club (ex. « Perpignan » 25920 et 289360).
 // On fusionne les équipes de même nom affiché et de même compétition, en gardant celle du classement.

@@ -19,12 +19,15 @@ Issu de la session de grilling du 5 novembre 2026. Le vocabulaire (mots en **gra
 
 ### Exclu de la V1
 
+(Les rappels par l'Agenda et le Mode replay entrent en V2 : voir §11.)
+
 - Rappels, notifications push, abonnements calendrier (.ics)
 - Mode anti-spoiler
 - Pro D2 (absente d'ESPN ; pas de source gratuite fiable)
 - Joueurs favoris
 - Rugby féminin, rugby à 7, autres championnats (URC, Premiership, Super Rugby…)
 - Stats des saisons antérieures à 2026-27
+- **Vue du dessus** : en recherche, voir §12 et ADR 0005
 
 ## 3. Contraintes générales
 
@@ -182,3 +185,191 @@ L'app affiche le Diffuseur et sa provenance (corrigé, trouvé avec sources, ou 
 - [ ] Les Classements de chaque Compétition sont affichés.
 - [ ] Les Équipes favorites persistent sur l'appareil et alimentent « Mes matchs ».
 - [ ] Aucune clé API n'apparaît dans le dépôt ni dans le site publié. La Clé personnelle ne quitte l'appareil que vers l'API Gemini.
+
+## 11. V2 : le compagnon du week-end
+
+Issu du brainstorming du 12 décembre 2026.
+
+### Vision
+
+> En 3 secondes, savoir quoi regarder, sur quelle chaîne, et ce qui s'est passé.
+
+**Utilisateur de référence** : le père du propriétaire. Il est supporter du **Stade Toulousain** et du **XV de France**, a un iPhone et regarde les Matchs en direct à la télé, parfois en replay. Il est assez à l'aise avec son téléphone et peut être guidé pour un réglage unique.
+
+Pour trier les idées, on se demande : est-ce que ça lui sert le samedi à 14 h ?
+
+**Échéance** : le Tournoi des Six Nations 2027, début février. Exemples, maquettes et tests prennent le Stade Toulousain et le XV de France.
+
+Les contraintes du §3 restent valables : 0 €/mois, pas de comptes, mobile d'abord, en français.
+
+### Lots, dans l'ordre
+
+1. **Fil du match et Feuille de match en vue terrain** (après-match).
+2. **Portraits** (ADR 0007).
+3. **Avant-match** et **Mode replay**.
+4. **Diffuseurs sans Clé personnelle** et **Abonnement agenda**.
+
+Ensuite, sans ordre fixé : vrai Tableau final avec les scores, classement en direct, partage d'un Match (aperçu WhatsApp), réglage de la taille du texte, alerte quand la collecte est en panne.
+
+Plus tard, s'il faut un petit serveur gratuit (nouvel ADR) : notifications push, pronostics en famille.
+
+### 11.1 Fil du match
+
+- **Collecte** : la collecte enregistre les **Actions** de chaque Match terminé, une liste ordonnée qui contient pour chacune :
+  - la minute et la période ;
+  - l'équipe et le Joueur ;
+  - le type (essai, transformation réussie ou manquée, pénalité, drop, essai de pénalité, carton jaune, carton rouge, entrée, sortie) ;
+  - le score après l'Action.
+
+  La chronologie ESPN (`header.competitions[0].details` du « summary ») est rangée dans `data/fil-du-match.json`, un tableau d'Actions par Match (`collector/fil.ts`). Un Fil dont le score ne retombe pas sur le Score final n'est pas enregistré. ESPN ne donne pas les transformations manquées : un essai sans transformation qui le suit est affiché « Non transformé », sans buteur. Les Matchs déjà joués de la saison sont relus une fois pour remplir leur Fil du match (version 3 des feuilles de match).
+- **Écran** (page match d'un Match terminé) :
+  - défilement vertical sur un axe central : les Actions de l'équipe à domicile à gauche, celles des visiteurs à droite ;
+  - repères de minutes et séparateurs « Coup d'envoi », « Mi-temps », « Fin du match ».
+- **Tableau de score collé en haut** : il affiche le score et la minute de l'endroit où l'on se trouve dans le Fil.
+- **Cartes animées à leur arrivée à l'écran** :
+  - essai : avec le Portrait du marqueur, et la transformation dans la même carte ;
+  - pénalité et drop : des poteaux ;
+  - carton : il se retourne ; pour un jaune, une barre de 10 min « à 14 » ;
+  - remplacements : regroupés quand ils ont lieu à la même minute.
+- **Courbe d'écart au score** en bas du Fil.
+- **Ton** : « ludique mais élégant ». Les animations durent au plus 400 ms et sont désactivées avec le réglage « Réduire les animations ».
+- **Si ESPN ne fournit pas de chronologie** pour un Match, l'app n'affiche pas de Fil et garde l'affichage actuel (marqueurs).
+- **Maquette de référence** : `maquettes/fil-du-match.html`.
+
+### 11.2 Feuille de match en vue terrain
+
+- **Vue terrain** : les 15 titulaires sont placés selon leur numéro (1 à 3 en première ligne, 9-10 à la charnière, 15 à l'arrière), avec Portrait ou Médaillon. Les remplaçants sont en dessous.
+- **Un onglet par équipe**, pour garder une bonne lisibilité sur iPhone.
+- **Pastilles sur chaque Joueur** : essais, carton, minute d'entrée ou de sortie. Toucher un Joueur ouvre sa fiche.
+- **Avant le Match** : la même vue montre la Feuille de match annoncée, dès qu'ESPN la publie.
+
+### 11.3 Portraits
+
+- La collecte lit l'image Wikidata (P18) des Joueurs qui ont une fiche Wikidata, et garde le fichier Commons, l'auteur et la licence.
+- L'app affiche une vignette servie par Commons, avec l'attribution sur la Fiche joueur.
+- Sans Portrait, l'app affiche un **Médaillon** : couleurs du club (à ajouter dans `config/teams.json`), numéro de maillot et initiales.
+- **À mesurer** : la part des Joueurs du Stade Toulousain et du XV de France qui ont un Portrait.
+
+### 11.4 Avant-match
+
+Sur la page d'un Match à venir :
+
+- compte à rebours, Diffuseur, et bouton « Ajouter à mon Agenda » (un seul Match) ;
+- **Forme** des deux équipes, en pastilles V/N/D ;
+- Feuille de match annoncée en vue terrain, dès qu'elle est connue ;
+- **joueurs à suivre** : meilleur marqueur d'essais et meilleur buteur de chaque équipe, d'après les Stats de saison ;
+- **Enjeu au classement** (il existe déjà, voir §8) ;
+- **météo au stade** à l'heure du coup d'envoi (Open-Meteo, gratuit et sans clé), lue par l'appareil dans les 5 jours qui précèdent le Match. Il faut ajouter une table des stades avec leurs coordonnées dans `config/` ;
+- **confrontations directes** : seulement les Matchs collectés pour l'instant (depuis 2026-27). Remonter plus loin demande de collecter les saisons passées (à évaluer).
+
+### 11.5 Mode replay
+
+- Un interrupteur dans les Réglages et sur la page match, stocké sur l'appareil.
+- Une fois activé, les Scores (final et en direct) sont masqués partout : accueil, calendrier, classements, équipe. Ils sont remplacés par « Terminé · score masqué » ; un appui révèle le score d'un Match.
+- Sur la page match, le tableau collé en haut ne dévoile le score qu'au fil du défilement du Fil du match.
+- **À trancher** : faut-il masquer aussi les classements, ou simplement prévenir qu'ils trahissent le résultat ?
+
+### 11.6 Diffuseurs sans Clé personnelle
+
+Aujourd'hui, sans Clé personnelle, seule la Règle de diffusion s'applique. Or le père n'aura pas de clé. Deux pistes à 0 € sont **à trancher** (la décision fera l'objet d'un ADR qui complète ou remplace l'ADR 0003) :
+
+1. **Lire un programme TV ouvert** (flux XMLTV des chaînes françaises) dans la collecte et y repérer les retransmissions de rugby. Aucune clé n'est nécessaire et le résultat est partagé. Il faut d'abord trouver une source fiable et accessible depuis GitHub Actions.
+2. **Mettre la clé Gemini du propriétaire dans un secret GitHub** pour chercher les Diffuseurs une fois pour tous. Cela revient sur la règle « aucun secret côté GitHub » (§4).
+
+### 11.7 Abonnement agenda
+
+- Le build publie un fichier d'agenda par équipe et par Compétition, par exemple `/agenda/stade-toulousain.ics`.
+- Chaque Match y figure avec son Diffuseur dans le titre (« Toulouse – Racing · Canal+ ») et un lien vers sa page.
+- Sur la page équipe, un bouton « S'abonner dans mon Agenda » s'accompagne d'un mini-guide pour l'iPhone.
+- Le téléphone actualise l'abonnement lui-même. Les rappels sont ceux de l'Agenda : pas de serveur, pas de notification de l'app.
+
+### 11.8 À vérifier (petit test dans GitHub Actions, `collector/probe.ts`)
+
+Ce que contient le « summary » ESPN d'un Match du Top 14 :
+
+- la chronologie complète, y compris les transformations manquées et les essais de pénalité ;
+- l'arbitre ;
+- les stats d'équipe (possession, territoire, plaquages, mêlées, touches) ;
+- le meilleur joueur du Match ;
+- le moment où la Feuille de match est publiée avant le Match.
+
+Selon les réponses, l'après-match pourra montrer les stats d'équipe et le meilleur joueur.
+
+### Critères d'acceptation V2 (lots 1 à 3)
+
+- [ ] Un Match terminé du Stade Toulousain affiche son Fil du match, cohérent avec le Score final, et ses marqueurs.
+- [ ] Le tableau collé en haut suit le défilement ; les animations sont désactivées avec « Réduire les animations ».
+- [ ] La Feuille de match s'affiche en vue terrain, avec Portrait ou Médaillon pour chaque Joueur.
+- [ ] Un Match à venir affiche la Forme, l'Enjeu au classement et le bouton « Ajouter à mon Agenda ».
+- [ ] Avec le Mode replay, aucun score n'apparaît sur l'accueil, le calendrier ni la page du Match tant qu'on ne le demande pas.
+- [ ] Tout est prêt et testé sur iPhone avant le premier Match du Tournoi des Six Nations 2027.
+## 12. Vue du dessus (en recherche, hors V1, voir ADR 0005)
+
+Issu de la session de grilling du 14 décembre 2026, après la maquette du **Fil du match** (`maquettes/fil-du-match.html`).
+
+### Promesse
+
+- Revoir une action, et à terme tout un Match, sur un terrain vu de haut : les joueurs des deux équipes, le ballon, leurs trajectoires.
+- Viser un schéma lisible, et la fidélité (vraies positions des 30 joueurs) au mieux de ce que la vidéo permet.
+- Revue tactique après le Match. À moyen terme : des ralentis produits peu après l'action. À long terme, une piste de vente aux systèmes d'arbitrage.
+- La fonction pourrait devenir payante. On la mûrit d'abord dans l'app perso, gratuite et sans comptes.
+
+### Source et calcul
+
+- La Vue du dessus se calcule à partir d'une vidéo. Pendant la recherche, on n'utilise que des vidéos gratuites : d'abord les résumés longs officiels (EPCR) ; plus tard un Match complet.
+- Les vidéos sont téléchargées pour la recherche privée, supprimées après calcul, jamais redistribuées. Seules les positions calculées sont gardées.
+- Le calcul tourne sur Google Colab (carte graphique gratuite), dans un dépôt privé séparé. info-rugby ne fait que lire les résultats.
+- La méthode est la vision classique :
+  - détecter les joueurs et les suivre d'image en image ;
+  - séparer les équipes par la couleur du maillot ;
+  - projeter sur le terrain grâce aux lignes visibles (terrain standard de 100 × 70 m, en-buts estimés).
+- Gemini (clé personnelle) sert seulement à ce que la vision classique fait mal :
+  - repérer les ralentis et gros plans du diffuseur, écartés pendant la recherche ;
+  - nommer les phases de jeu ;
+  - nommer les lignes du terrain pour l'étalonnage automatique. La vision trouve les lignes au pixel près, Gemini dit laquelle est la médiane ou les 22 m en s'aidant d'autres images de l'extrait (logo du milieu, poteaux), et la géométrie vérifie et corrige un nommage décalé. Les positions restent toujours calculées par la vision.
+- Le chrono et le score incrustés par le diffuseur sont lus à l'écran. Ils datent chaque extrait en minute de Match et vérifient la correspondance avec le Fil du match.
+- Les positions brutes sont gardées : chaque image, l'horodatage, la confiance de chaque point, à 10 images/s. Le site recevra une version allégée par Match validé (5 images/s, compressée).
+
+### Joueurs hors caméra
+
+- Seuls les joueurs vus ont une position certaine. Les autres ont une **Position estimée**, affichée en grisé : plus le joueur est resté longtemps hors écran, plus le point pâlit (opacité minimale 15 %).
+- L'estimation relie la dernière image où le joueur est vu à la suivante. Elle s'appuie sur sa **Fiche de course** (vitesses observées, enrichies match après match ; au départ, la moyenne du poste) et sur les **Trajectoires types** de son poste dans la phase de jeu. On ne voit donc aucun saut quand le joueur réapparaît.
+- Un halo montre l'incertitude. Il est au plus grand à mi-chemin entre les deux images où le joueur est vu. Il sera retiré à l'essai s'il surcharge l'écran.
+- Sans image suivante (avant la première apparition ou après la dernière), l'incertitude ne fait que croître. Au-delà de 20 s environ, le joueur est placé à la position habituelle de son poste.
+- Le ballon est affiché quand il est détecté. Sinon, il est déduit (porteur, ruck, mêlée) et grisé. Une traînée courte rend les passes et les coups de pied lisibles.
+- La zone filmée par la caméra est dessinée en léger voile, avec un réglage pour la masquer.
+
+### Noms des joueurs
+
+- Le but est de nommer les 30 joueurs, en combinant :
+  - les numéros lus à l'image ;
+  - le poste attendu d'après la Feuille de match ;
+  - les événements (marqueur, cartons, remplacements aux bonnes minutes) ;
+  - la continuité du suivi.
+- Un nom ne s'affiche qu'au-dessus de 80 % de confiance. Sinon, on montre le numéro du poste probable. En touchant le point, on voit « probablement Dupont, 72 % ».
+- Le lecteur peut faire une **Suggestion de nom**. Tant que l'app est familiale, la suggestion est gardée sur l'appareil et envoyée par un e-mail prérempli. Le vote communautaire viendra avec un serveur, quand l'app sera en ligne pour tous.
+
+### Écran
+
+- Un lecteur plein écran, ouvert depuis le Fil du match. On y trouve :
+  - le terrain vu du dessus ;
+  - une frise de 0 à 80 min avec les actions, pour sauter de l'une à l'autre ;
+  - lecture et pause, vitesses ×1, ralenti et ×¼ ;
+  - les noms, qu'on peut toucher.
+- « Revoir » sur une carte du Fil du match ouvre ce lecteur directement sur l'action.
+- En mode replay, le score n'apparaît qu'au fil de la lecture.
+
+### Jalons
+
+1. Un essai du résumé pilote : joueurs vus seulement, couleurs d'équipe, sans noms, terrain calé sur les lignes.
+2. Tout le résumé : calage sur le chrono, ralentis et gros plans écartés.
+3. Positions estimées : Fiches de course, Trajectoires types, halos.
+4. Noms et Suggestions de nom.
+
+Après chaque jalon, la maquette du Fil du match est mise à jour avec le vrai résultat.
+
+### Critère de réussite du pilote
+
+- Match pilote : le premier match de Toulouse en 2026-27 dont le résumé long EPCR est en ligne. À défaut, Exeter – Toulouse 2024-25.
+- Au moins 7 essais sur 10 sont compréhensibles en Vue du dessus seule, sans la vidéo.
+- Quand les lignes du terrain sont visibles, l'erreur de position reste sous 3 m environ, vérifiée à la main sur quelques images.

@@ -1,7 +1,7 @@
 // Adaptateur ESPN (API publique non officielle, sans clé) — voir ADR 0002.
 // Toutes les fonctions sont défensives : la structure des réponses n'est pas documentée.
 import { fetchJson, pool } from './http.ts';
-import type { CompetitionConfig, LineupEntry, MatchStatus, StandingGroup, StandingRow } from '../src/lib/types.ts';
+import type { ActionType, CompetitionConfig, LineupEntry, MatchStatus, StandingGroup, StandingRow } from '../src/lib/types.ts';
 
 const SITE = 'https://site.api.espn.com/apis/site/v2/sports/rugby';
 const STANDINGS = 'https://site.api.espn.com/apis/v2/sports/rugby';
@@ -41,6 +41,45 @@ export interface RawSummary {
   /** Entrées, sorties et cartons, dans l'ordre, avec la minute (null si la chronologie est absente). */
   timeline: { kind: 'on' | 'off' | 'yellow' | 'red'; playerId: string; minute: number }[] | null;
   scoring: { playerId: string; teamId: string; kind: 'try' | 'conversion' | 'penalty' | 'drop' }[];
+  /** Chronologie complète, dans l'ordre (vide si ESPN n'en donne pas) : base du Fil du match. */
+  actions: RawAction[];
+}
+
+/** Une ligne de la chronologie ESPN (`header.competitions[0].details`). */
+export interface RawAction {
+  type: ActionType;
+  teamId: string;
+  playerId: string | null;
+  clock: number; // secondes depuis le coup d'envoi
+  minute: number;
+  added?: number;
+  period: number;
+  /** Score après l'Action, tel qu'ESPN le donne (null s'il manque). */
+  score: [number, number] | null;
+}
+
+/** Type d'Action d'après le libellé ESPN (« try », « conversion », « penalty goal », « substitute on »…). */
+export function actionType(text: string): ActionType | null {
+  const t = text.toLowerCase();
+  if (/penalty try/.test(t)) return 'penaltyTry';
+  if (/miss/.test(t)) return /conversion/.test(t) ? 'missedConversion' : null;
+  if (/\btry\b|essai/.test(t)) return 'try';
+  if (/conversion|transformation/.test(t)) return 'conversion';
+  if (/penalty goal|penalty kick|pénalité/.test(t)) return 'penalty';
+  if (/drop/.test(t)) return 'drop';
+  if (/yellow/.test(t)) return 'yellow';
+  if (/red card/.test(t)) return 'red';
+  if (/substitute on/.test(t)) return 'on';
+  if (/player substituted|substitute off/.test(t)) return 'off';
+  return null;
+}
+
+/** « 7' » → 7 ; « 40'+2' » → 40 et 2 ; sinon minute entamée d'après l'horloge. */
+export function parseMinute(display: unknown, clockSec: number | null): { minute: number; added?: number } | null {
+  const m = String(display ?? '').match(/(\d+)\s*'?\s*(?:\+\s*(\d+))?/);
+  if (m) return m[2] ? { minute: +m[1], added: +m[2] } : { minute: +m[1] };
+  if (clockSec === null) return null;
+  return { minute: Math.floor(clockSec / 60) + 1 };
 }
 
 const num = (v: unknown): number | null => {
@@ -273,7 +312,24 @@ export function parseSummary(j: any): RawSummary {
     seen.add(key);
     scoring.push({ playerId: String(ath.id), teamId: String(p?.team?.id ?? ''), kind });
   }
-  return { rosters, scoring, subbedOn, timeline: details.length ? timeline : null };
+  const actions: RawAction[] = [];
+  details.forEach((d, i) => {
+    const type = actionType(String(d?.type?.text ?? ''));
+    const clock = num(d?.clock?.value);
+    const min = parseMinute(d?.clock?.displayValue, clock);
+    if (!type || !min) return;
+    const h = num(d?.homeScore), a = num(d?.awayScore);
+    actions.push({
+      type,
+      teamId: String(d?.team?.id ?? ''),
+      playerId: d?.participants?.[0]?.athlete?.id ? String(d.participants[0].athlete.id) : null,
+      clock: clock ?? i,
+      ...min,
+      period: num(d?.period?.number) ?? (min.minute > 40 ? 2 : 1),
+      score: h !== null && a !== null ? [h, a] : null,
+    });
+  });
+  return { rosters, scoring, subbedOn, timeline: details.length ? timeline : null, actions };
 }
 
 // ---------- Classements ----------
