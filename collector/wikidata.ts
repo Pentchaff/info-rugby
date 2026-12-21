@@ -67,6 +67,47 @@ SELECT ?item ?name ?teamLabel ?start ?end ?national WHERE {
   return out;
 }
 
+/**
+ * Recherche de repli, tolérante aux accents : ESPN écrit « Francois Cros », Wikidata « François Cros ».
+ * Recherche plein texte Wikidata (qui ignore les accents) limitée aux joueurs de rugby à XV, puis on ne garde
+ * que les fiches dont un libellé, accents retirés, est exactement le nom cherché. Un nom par appel.
+ */
+export async function searchParcours(name: string): Promise<Candidate[]> {
+  const query = `
+SELECT ?item ?label ?teamLabel ?start ?end ?national WHERE {
+  SERVICE wikibase:mwapi {
+    bd:serviceParam wikibase:endpoint "www.wikidata.org" ; wikibase:api "Search" ;
+      mwapi:srsearch "${esc(name)} haswbstatement:P106=${RUGBY_UNION_PLAYER}" ; mwapi:srlimit "5" .
+    ?item wikibase:apiOutputItem mwapi:title .
+  }
+  ?item rdfs:label ?label . FILTER(LANG(?label) IN ("fr", "en"))
+  OPTIONAL {
+    ?item p:P54 ?st . ?st ps:P54 ?team .
+    OPTIONAL { ?st pq:P580 ?start . }
+    OPTIONAL { ?st pq:P582 ?end . }
+    BIND(EXISTS { ?team wdt:P31/wdt:P279* wd:Q1194951 } AS ?national)
+  }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". }
+}`;
+  const j = await fetchJson(`${ENDPOINT}?format=json&query=${encodeURIComponent(query)}`, { headers: { Accept: 'application/sparql-results+json' } });
+  const want = normName(name);
+  const byQid = new Map<string, Candidate & { ok: boolean }>();
+  for (const b of j?.results?.bindings ?? []) {
+    const qid = String(b.item.value).split('/').pop()!;
+    const c = byQid.get(qid) ?? { qid, parcours: [], ok: false };
+    if (normName(b.label?.value ?? '') === want) c.ok = true;
+    if (b.teamLabel?.value && !/^Q\d+$/.test(b.teamLabel.value)) {
+      const year = (v?: { value: string }) => (v ? parseInt(v.value.slice(0, 4), 10) || null : null);
+      const entry: ParcoursEntry = { team: b.teamLabel.value, start: year(b.start), end: year(b.end), national: b.national?.value === 'true' };
+      if (!c.parcours.some((p) => p.team === entry.team && p.start === entry.start)) c.parcours.push(entry);
+    }
+    byQid.set(qid, c);
+  }
+  return [...byQid.values()]
+    .filter((c) => c.ok)
+    .map(({ ok: _ok, ...c }) => ({ ...c, parcours: c.parcours.sort((a, b) => (a.start ?? 9999) - (b.start ?? 9999)) }));
+}
+
 /** Choisit le bon homonyme : celui dont un club ressemble à un club connu du joueur. */
 export function chooseCandidate(cands: Candidate[], knownTeams: string[]): Candidate | null {
   if (cands.length === 0) return null;

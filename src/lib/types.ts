@@ -127,7 +127,8 @@ export interface Player {
   portraitCheckedAt?: string;
   birthDate: string | null;
   infoFetchedAt: string | null;
-  wikidata: { qid: string | null; checkedAt: string; parcours: ParcoursEntry[] } | null;
+  /** fuzzy : la recherche tolérante aux accents a déjà été tentée (noms ESPN sans accents). */
+  wikidata: { qid: string | null; checkedAt: string; parcours: ParcoursEntry[]; fuzzy?: boolean } | null;
   appearances: PlayerAppearance[];
 }
 
