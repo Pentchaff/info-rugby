@@ -26,6 +26,18 @@ _Avoid_: Live, score live
 La composition des deux équipes pour un Match (titulaires, remplaçants) et les marqueurs de points.
 _Avoid_: Lineup, compo, line-up
 
+**Action**:
+Un fait daté d'un Match, à la minute près : essai, transformation (réussie ou manquée), pénalité, drop, essai de pénalité, carton jaune ou rouge, entrée ou sortie d'un Joueur.
+_Avoid_: Événement, fait de jeu, play
+
+**Fil du match**:
+La suite chronologique des Actions d'un Match, avec le score après chaque point marqué ; on le parcourt du coup d'envoi à la fin du Match.
+_Avoid_: Timeline, chronologie, play-by-play, live
+
+**Forme**:
+Les résultats (victoire, nul, défaite) des cinq derniers Matchs d'une équipe, toutes Compétitions suivies confondues.
+_Avoid_: Dynamique, série
+
 ### Classements
 
 **Journée**:
@@ -72,6 +84,10 @@ _Avoid_: Clé API, token
 Une vidéo de temps forts d'un Match terminé, publiée par une chaîne officielle (LNR, EPCR, Six Nations, World Rugby, FFR, diffuseurs).
 _Avoid_: Highlights, replay, extrait
 
+**Mode replay**:
+Un réglage de l'appareil qui masque les Scores finaux et les Scores en direct partout dans l'app, pour regarder un Match en différé sans connaître le résultat ; le Fil du match ne dévoile alors le score qu'au fur et à mesure qu'on le parcourt.
+_Avoid_: Anti-spoiler, mode sans spoil
+
 **Chaîne officielle**:
 Une chaîne YouTube d'une instance ou d'un Diffuseur, seule source autorisée pour les Résumés.
 _Avoid_: Source vidéo
@@ -81,6 +97,14 @@ _Avoid_: Source vidéo
 **Joueur**:
 Un joueur ayant disputé au moins un Match suivi par l'app ; seuls ceux-là ont une fiche.
 _Avoid_: Athlète
+
+**Portrait**:
+La photo d'un Joueur, sous licence libre ; quand il n'y en a pas, l'app affiche un Médaillon.
+_Avoid_: Headshot, photo officielle
+
+**Médaillon**:
+La pastille qui remplace le Portrait : couleurs du club, numéro de maillot et initiales du Joueur.
+_Avoid_: Avatar
 
 **Parcours**:
 La succession chronologique des clubs et sélections d'un Joueur, avec les saisons correspondantes.
@@ -95,3 +119,11 @@ _Avoid_: Statistiques de carrière
 **Équipe favorite**:
 Une équipe choisie par une personne sur son appareil, dont les Matchs sont mis en avant à l'accueil.
 _Avoid_: Abonnement, suivi
+
+**Agenda**:
+Le calendrier personnel du téléphone d'une personne (Calendrier d'Apple, Google Agenda), distinct de l'écran Calendrier de l'app.
+_Avoid_: Calendrier (pour le téléphone)
+
+**Abonnement agenda**:
+Une liste de Matchs (d'une équipe ou d'une Compétition) à laquelle une personne abonne son Agenda, qui se met à jour seule et y fait apparaître chaque Match avec son Diffuseur.
+_Avoid_: Fichier .ics, export calendrier
