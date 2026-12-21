@@ -1,0 +1,313 @@
+---
+// Jeu de mémoire (SPEC §11.9) : retenir le visage des Joueurs de ses équipes favorites.
+// Les données viennent de memoire-index.json ; favoris et progrès restent sur l'appareil.
+import Layout from '../layouts/Layout.astro';
+import { useI18n } from '../lib/i18n';
+
+const L = useI18n(Astro);
+const { t } = L;
+---
+<Layout title={t('Jeu de mémoire', '顔と名前クイズ')}>
+  <h1>{t('Jeu de mémoire', '顔と名前クイズ')}</h1>
+  <p class="muted small intro" id="m-intro">{t('Apprenez à reconnaître les joueurs de vos équipes favorites, photo à l’appui. Les joueurs que vous ratez reviennent plus souvent.', 'お気に入りチームの選手の顔と名前を覚えましょう。間違えた選手ほど、よく出題されます。')}</p>
+
+  <div id="memoire" data-index={L.url('memoire-index.json')} data-base={L.url('')}>
+    <p class="empty card" id="m-load">{t('Chargement…', '読み込み中…')}</p>
+
+    <section id="m-choix" hidden>
+      <div class="chips" id="m-equipes" role="tablist" aria-label={t('Équipe', 'チーム')}></div>
+      <p class="muted small" id="m-sans-favori" hidden>{t('Ajoutez une équipe à vos favoris depuis sa page pour la retrouver ici en premier.', 'チームのページでお気に入りに追加すると、ここに最初に表示されます。')}</p>
+      <label class="small autre">
+        <span class="muted">{t('Autre équipe', 'その他のチーム')}</span>
+        <select id="m-autre"></select>
+      </label>
+    </section>
+
+    <section id="m-equipe" class="card pad" hidden>
+      <div class="eq-head">
+        <img id="m-logo" class="logo" alt="" width="36" height="36" hidden onerror="this.hidden=true" />
+        <div class="grow">
+          <strong id="m-nom"></strong>
+          <div class="muted small" id="m-score"></div>
+          <div class="barre" aria-hidden="true"><span id="m-barre"></span></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" type="button" data-mode="visage">{t('Visage → nom', '顔 → 名前')}</button>
+        <button class="btn" type="button" data-mode="nom">{t('Nom → visage', '名前 → 顔')}</button>
+        <button class="btn" type="button" data-mode="revoir">{t('Revoir l’effectif', '選手一覧で復習')}</button>
+      </div>
+    </section>
+
+    <section id="m-jeu" hidden>
+      <div class="jeu-head">
+        <span class="muted small" id="m-pos"></span>
+        <button class="btn" type="button" id="m-quitter">{t('Arrêter', 'やめる')}</button>
+      </div>
+      <div class="card pad question" id="m-question"></div>
+      <div class="suite" id="m-suite" hidden>
+        <p id="m-verdict" role="status"></p>
+        <p class="muted small" id="m-credit"></p>
+        <button class="btn primary" type="button" id="m-suivant">{t('Suivant', '次へ')}</button>
+      </div>
+    </section>
+
+    <section id="m-fin" class="card pad" hidden>
+      <h2 id="m-total"></h2>
+      <p class="muted small" id="m-bilan"></p>
+      <ul class="rates" id="m-rates"></ul>
+      <div class="actions">
+        <button class="btn primary" type="button" id="m-rejouer">{t('Rejouer', 'もう一度')}</button>
+        <button class="btn" type="button" data-mode="revoir">{t('Revoir l’effectif', '選手一覧で復習')}</button>
+      </div>
+    </section>
+
+    <section id="m-revoir" hidden>
+      <div class="jeu-head">
+        <label class="small cacher"><input type="checkbox" id="m-cacher" /> {t('Cacher les noms', '名前を隠す')}</label>
+        <button class="btn" type="button" id="m-fermer">{t('Retour', '戻る')}</button>
+      </div>
+      <ul class="grille" id="m-grille"></ul>
+    </section>
+
+    <p class="empty card" id="m-vide" hidden>{t('Pas encore assez de photos : il faut au moins 4 joueurs avec un Portrait dans une équipe. La collecte en ajoute chaque jour depuis Wikimedia Commons.', 'まだ写真が足りません。1チームにつき写真のある選手が4人以上必要です。写真は Wikimedia Commons から毎日追加されます。')}</p>
+
+    <p class="muted small note">
+      {t('Photos : Wikimedia Commons, sous licence libre ; auteur et licence sous chaque réponse. Vos progrès restent sur cet appareil.', '写真：Wikimedia Commons（自由ライセンス）。作者とライセンスは各解答の下に表示されます。進み具合はこの端末にだけ保存されます。')}
+      <button class="lien" type="button" id="m-oublier">{t('Effacer mes progrès', '記録を消去')}</button>
+    </p>
+  </div>
+</Layout>
+
+<style>
+  .intro { margin-top: -4px; }
+  .autre { display: flex; align-items: center; gap: 8px; margin: 6px 0 12px; }
+  .autre select { flex: 1; min-width: 0; }
+  .eq-head { display: flex; align-items: center; gap: 12px; }
+  .grow { flex: 1; min-width: 0; }
+  .barre { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-top: 6px; }
+  .barre span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .jeu-head { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 10px; }
+  .question { text-align: center; }
+  .question :global(.photo) { width: min(180px, 46vw); aspect-ratio: 1; border-radius: 50%; object-fit: cover; object-position: 50% 20%; background: var(--surface-2); display: block; margin: 4px auto 14px; box-shadow: 0 0 0 4px var(--surface), 0 0 0 6px var(--border); }
+  .question :global(.choix) { display: grid; gap: 8px; }
+  .question :global(.choix button) { font: inherit; font-weight: 600; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+  .question :global(.qui) { font-size: 1.25rem; font-weight: 800; margin: 6px 0 2px; }
+  .question :global(.faces) { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .question :global(.faces button) { padding: 6px; border-radius: 16px; border: 2px solid var(--border); background: var(--surface); cursor: pointer; }
+  .question :global(.faces img) { width: 100%; aspect-ratio: 1; border-radius: 12px; object-fit: cover; object-position: 50% 20%; display: block; background: var(--surface-2); }
+  .question :global(.faces .legende) { display: block; font-size: .78rem; font-weight: 600; color: var(--text); margin-top: 4px; min-height: 1.2em; }
+  .question :global(button.bon) { border-color: var(--win); background: var(--accent-soft); }
+  .question :global(button.faux) { border-color: var(--live); }
+  .question :global(button:disabled) { cursor: default; color: var(--text); }
+  .suite { text-align: center; margin-top: 12px; }
+  .suite :global(a) { color: var(--accent); }
+  #m-verdict { font-weight: 700; margin: 0 0 4px; }
+  #m-credit { margin: 0 0 12px; overflow-wrap: anywhere; }
+  .rates { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+  .rates :global(li) { display: flex; align-items: center; gap: 10px; }
+  .rates :global(img) { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; background: var(--surface-2); }
+  .grille { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+  .grille :global(li) { text-align: center; }
+  .grille :global(button) { all: unset; display: block; width: 100%; cursor: pointer; }
+  .grille :global(img) { width: 100%; aspect-ratio: 1; border-radius: 14px; object-fit: cover; object-position: 50% 20%; display: block; background: var(--surface-2); }
+  .grille :global(.n) { display: block; font-size: .8rem; font-weight: 600; margin-top: 4px; line-height: 1.2; }
+  .grille :global(.p) { display: block; font-size: .72rem; color: var(--muted); }
+  .grille :global(.boite) { color: var(--gold); letter-spacing: 1px; }
+  .grille.cache :global(li:not(.vu) .n) { visibility: hidden; }
+  .cacher { display: inline-flex; align-items: center; gap: 6px; }
+  .cacher input { width: auto; margin: 0; }
+  #m-total { margin-top: 0; }
+  .note { margin-top: 18px; }
+  .lien { all: unset; color: var(--accent); cursor: pointer; text-decoration: underline; }
+</style>
+
+<script>
+  import type { MemoireIndex } from '../lib/memoire';
+  import { getFavorites } from '../scripts/storage';
+  import { t } from '../scripts/lang';
+  import { RETENU, ecrireMemoire, leurres, lireMemoire, melanger, noter, retenus, tirerSerie } from '../scripts/memoire';
+
+  const MIN = 4; // une question = 1 bonne réponse + 3 leurres
+  const SERIE = 10;
+  const root = document.getElementById('memoire')!;
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const img = (src: string, cls = '') => `<img src="${esc(src)}" alt="" class="${cls}" referrerpolicy="no-referrer" decoding="async" />`;
+  const base = root.dataset.base!;
+
+  let data: MemoireIndex;
+  let equipeId = '';
+  let mem = lireMemoire();
+  // Série en cours
+  let mode: 'visage' | 'nom' = 'visage';
+  let serie: string[] = [];
+  let i = 0;
+  let bons = 0;
+  let rates: string[] = [];
+
+  const equipe = () => data.equipes.find((e) => e.id === equipeId)!;
+  const joueur = (id: string) => data.joueurs[id];
+  const montrer = (...ids: string[]) => {
+    for (const id of ['m-equipe', 'm-jeu', 'm-fin', 'm-revoir']) $(id).hidden = !ids.includes(id);
+    $('m-choix').hidden = !ids.includes('m-equipe');
+    $('m-intro').hidden = !ids.includes('m-equipe');
+  };
+
+  function choisir(id: string) {
+    equipeId = id;
+    const e = equipe();
+    for (const b of $('m-equipes').querySelectorAll<HTMLButtonElement>('button')) b.setAttribute('aria-selected', String(b.dataset.id === id)), b.classList.toggle('active', b.dataset.id === id);
+    const sel = $<HTMLSelectElement>('m-autre');
+    sel.value = [...sel.options].some((o) => o.value === id) ? id : '';
+    const logo = $<HTMLImageElement>('m-logo');
+    logo.hidden = !e.logo;
+    if (e.logo) logo.src = e.logo;
+    $('m-nom').textContent = e.n;
+    majScore();
+    const u = new URL(location.href);
+    u.searchParams.set('equipe', id);
+    history.replaceState(null, '', u);
+    montrer('m-equipe');
+  }
+
+  function majScore() {
+    const e = equipe();
+    const r = retenus(mem, e.j);
+    $('m-score').textContent = t(`${r} visage${r > 1 ? 's' : ''} retenu${r > 1 ? 's' : ''} sur ${e.j.length}`, `${e.j.length}人中 ${r}人を覚えました`);
+    $('m-barre').style.width = `${(100 * r) / e.j.length}%`;
+  }
+
+  function lancer(m: typeof mode) {
+    mode = m;
+    const e = equipe();
+    serie = tirerSerie(e.j, mem, Math.min(SERIE, e.j.length));
+    i = 0;
+    bons = 0;
+    rates = [];
+    montrer('m-jeu');
+    question();
+  }
+
+  function question() {
+    const e = equipe();
+    const id = serie[i];
+    const j = joueur(id);
+    const options = melanger([id, ...leurres(id, e.j, (x) => joueur(x).g)]);
+    $('m-pos').textContent = t(`Question ${i + 1} sur ${serie.length}`, `${serie.length}問中 ${i + 1}問目`);
+    $('m-suite').hidden = true;
+    const q = $('m-question');
+    if (mode === 'visage') {
+      q.innerHTML = `${img(j.img, 'photo')}<div class="choix">${options.map((o) => `<button type="button" data-id="${o}">${esc(joueur(o).n)}</button>`).join('')}</div>`;
+    } else {
+      q.innerHTML = `<div class="qui">${esc(j.n)}</div><div class="muted small">${esc(j.p ?? '')}</div><div class="faces">${options
+        .map((o) => `<button type="button" data-id="${o}" aria-label="${t('Photo', '写真')} ${options.indexOf(o) + 1}">${img(joueur(o).img)}<span class="legende"></span></button>`)
+        .join('')}</div>`;
+    }
+    for (const b of q.querySelectorAll<HTMLButtonElement>('button')) b.addEventListener('click', () => repondre(b.dataset.id!));
+    // Précharge la photo suivante pour ne pas attendre Commons.
+    if (serie[i + 1]) new Image().src = joueur(serie[i + 1]).img;
+  }
+
+  function repondre(choix: string) {
+    const id = serie[i];
+    const ok = choix === id;
+    const f = noter(mem, id, ok);
+    ecrireMemoire(mem);
+    if (ok) bons++;
+    else rates.push(id);
+    for (const b of $('m-question').querySelectorAll<HTMLButtonElement>('button')) {
+      b.disabled = true;
+      if (b.dataset.id === id) b.classList.add('bon');
+      else if (b.dataset.id === choix) b.classList.add('faux');
+      const leg = b.querySelector('.legende');
+      if (leg) leg.textContent = joueur(b.dataset.id!).n;
+    }
+    const j = joueur(id);
+    const fiche = `<a href="${base}joueur/${id}/">${esc(j.n)}</a>${j.p ? ` · ${esc(j.p)}` : ''}`;
+    $('m-verdict').innerHTML = ok
+      ? `✓ ${t('Bien vu', '正解')} : ${fiche}${f.b >= RETENU ? ` <span class="muted">${t('(retenu)', '（覚えた）')}</span>` : ''}`
+      : `✗ ${t('C’était', '正解は')} ${fiche}`;
+    $('m-credit').innerHTML = `${t('Photo', '写真')} : <a href="${esc(j.src)}" rel="noopener" target="_blank">${esc(j.c || 'Wikimedia Commons')}</a>`;
+    $('m-suite').hidden = false;
+    $('m-suivant').textContent = i + 1 < serie.length ? t('Suivant', '次へ') : t('Voir le bilan', '結果を見る');
+    $('m-suivant').focus({ preventScroll: true });
+    $('m-suite').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  function suivant() {
+    i++;
+    if (i < serie.length) return question();
+    $('m-total').textContent = t(`${bons} sur ${serie.length}`, `${serie.length}問中 ${bons}問正解`);
+    const e = equipe();
+    const r = retenus(mem, e.j);
+    $('m-bilan').textContent = rates.length
+      ? t(`À revoir (ils reviendront plus souvent) · ${r} visages retenus sur ${e.j.length}`, `復習しましょう（よく出題されます）・${e.j.length}人中 ${r}人を覚えました`)
+      : t(`Sans faute ! ${r} visages retenus sur ${e.j.length}`, `全問正解！ ${e.j.length}人中 ${r}人を覚えました`);
+    $('m-rates').innerHTML = rates
+      .map((id) => `<li>${img(joueur(id).img)}<span><a class="link" href="${base}joueur/${id}/"><strong>${esc(joueur(id).n)}</strong></a><br><span class="muted small">${esc(joueur(id).p ?? '')}</span></span></li>`)
+      .join('');
+    montrer('m-fin');
+    majScore();
+  }
+
+  function revoir() {
+    const e = equipe();
+    $('m-grille').innerHTML = e.j
+      .map((id) => {
+        const j = joueur(id);
+        const b = mem[id]?.b ?? -1;
+        const etoiles = b >= RETENU ? ' <span class="boite" title="' + t('Retenu', '覚えた') + '">★</span>' : '';
+        return `<li><button type="button" title="${esc(j.c)}">${img(j.img)}<span class="n">${esc(j.n)}${etoiles}</span><span class="p">${esc(j.p ?? '')}</span></button></li>`;
+      })
+      .join('');
+    for (const b of $('m-grille').querySelectorAll('button')) b.addEventListener('click', () => b.parentElement!.classList.toggle('vu'));
+    montrer('m-revoir');
+  }
+
+  async function init() {
+    try {
+      data = await (await fetch(root.dataset.index!)).json();
+    } catch {
+      $('m-load').textContent = t('Impossible de charger les joueurs. Réessayez plus tard.', '選手データを読み込めませんでした。');
+      return;
+    }
+    $('m-load').hidden = true;
+    data.equipes = data.equipes.filter((e) => e.j.length >= MIN);
+    if (!data.equipes.length) return void ($('m-vide').hidden = false);
+
+    const favs = getFavorites();
+    const fav = data.equipes.filter((e) => favs.has(e.id));
+    $('m-sans-favori').hidden = fav.length > 0;
+    $('m-equipes').innerHTML = fav.map((e) => `<button class="chip" type="button" role="tab" data-id="${e.id}">★ ${esc(e.n)} <span class="muted">${e.j.length}</span></button>`).join('');
+    $('m-equipes').hidden = !fav.length;
+    for (const b of $('m-equipes').querySelectorAll<HTMLButtonElement>('button')) b.addEventListener('click', () => choisir(b.dataset.id!));
+    const autres = data.equipes.filter((e) => !favs.has(e.id)).sort((a, b) => a.n.localeCompare(b.n));
+    const sel = $<HTMLSelectElement>('m-autre');
+    sel.innerHTML = `<option value="">${t('Choisir…', '選択…')}</option>` + autres.map((e) => `<option value="${e.id}">${esc(e.n)} (${e.j.length})</option>`).join('');
+    sel.addEventListener('change', () => sel.value && choisir(sel.value));
+    $('m-choix').hidden = false;
+
+    const voulu = new URL(location.href).searchParams.get('equipe');
+    const depart = data.equipes.find((e) => e.id === voulu) ?? fav[0];
+    if (depart) choisir(depart.id);
+  }
+
+  for (const b of root.querySelectorAll<HTMLButtonElement>('[data-mode]'))
+    b.addEventListener('click', () => (b.dataset.mode === 'revoir' ? revoir() : lancer(b.dataset.mode as 'visage' | 'nom')));
+  $('m-suivant').addEventListener('click', suivant);
+  $('m-rejouer').addEventListener('click', () => lancer(mode));
+  $('m-quitter').addEventListener('click', () => choisir(equipeId));
+  $('m-fermer').addEventListener('click', () => choisir(equipeId));
+  $<HTMLInputElement>('m-cacher').addEventListener('change', (ev) => {
+    $('m-grille').classList.toggle('cache', (ev.target as HTMLInputElement).checked);
+    for (const li of $('m-grille').querySelectorAll('li')) li.classList.remove('vu');
+  });
+  $('m-oublier').addEventListener('click', () => {
+    mem = {};
+    ecrireMemoire(mem);
+    if (equipeId) majScore();
+  });
+  init();
+</script>

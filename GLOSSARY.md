@@ -126,6 +126,10 @@ _Avoid_: Headshot, photo officielle
 La pastille qui remplace le Portrait : couleurs du club, numéro de maillot et initiales du Joueur.
 _Avoid_: Avatar
 
+**Jeu de mémoire**:
+Le jeu qui fait retenir le visage des Joueurs d'une équipe, en associant Portrait et nom ; un Joueur y est « retenu » après plusieurs bonnes réponses d'affilée.
+_Avoid_: Quiz, trombinoscope
+
 **Parcours**:
 La succession chronologique des clubs et sélections d'un Joueur, avec les saisons correspondantes.
 _Avoid_: Carrière, historique, timeline

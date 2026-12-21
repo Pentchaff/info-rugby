@@ -28,6 +28,7 @@ export const KEYS = {
   model: 'ir:gemini-model',
   replay: 'ir:replay',
   revealed: 'ir:revealed',
+  memoire: 'ir:memoire', // Jeu de mémoire : boîte de chaque Joueur
   diff: (id: string) => `ir:diff:${id}`,
 };
 
