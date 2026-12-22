@@ -3,9 +3,11 @@
 // extérieur à droite, tableau de score collé qui suit le défilement, courbe d'écart au score.
 import TeamLogo from './TeamLogo.astro';
 import Medaillon from './Medaillon.astro';
+import VueDuDessus from './VueDuDessus.astro';
 import { players, positionFr, team as teamFr } from '../lib/data';
 import { useI18n } from '../lib/i18n';
 import { buildSteps, gapCurve, minuteLabel, shortName, type FilItem, type Side } from '../lib/fil';
+import { vuesDuMatch } from '../lib/vdd';
 import type { Match, MatchAction } from '../lib/types';
 
 interface Props { match: Match; actions: MatchAction[] }
@@ -74,6 +76,9 @@ const boardLabel = (s: (typeof steps)[number]) =>
 const stepScore = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.score : s.item.score);
 const stepMinute = (s: (typeof steps)[number]) => (s.step === 'sep' ? s.minute : s.item.minute);
 
+// Vues du dessus publiées par le moteur (SPEC §12) : rang de chaque Action dans le fichier du Match.
+const vues = vuesDuMatch(m.id, actions);
+
 // Passages vidéo (SPEC §11.10) : les Actions à retrouver dans le Résumé YouTube (essais, pénalités, drops,
 // essais de pénalité, cartons), décrites en français pour Gemini. k relie la réponse à la carte (data-x).
 const video = m.resume?.embeddable ? m.resume : null;
@@ -128,6 +133,8 @@ if (video) {
     </dialog>
   )}
 
+  {vues.size > 0 && <VueDuDessus matchId={m.id} home={T.home} away={T.away} />}
+
   <div class="fil">
     <div class="track" aria-hidden="true"><i class="fill"></i></div>
     {steps.map((s) => {
@@ -179,6 +186,12 @@ if (video) {
           )}
           {(it.kind === 'try' || (it.kind === 'kick' && it.points > 0)) && (
             <div class="after"><span class="sr">{t("Score après l'action :", 'このプレー後のスコア：')}</span><b class="num"><span class:list={[side === 'home' && 'hi']}>{it.score[0]}</span> – <span class:list={[side === 'away' && 'hi']}>{it.score[1]}</span></b><span class="pts num">+{it.points}</span></div>
+          )}
+          {it.kind !== 'subs' && vues.has(it.action) && (
+            <button class="vue" type="button" data-vdd={vues.get(it.action)}>
+              <svg viewBox="0 0 24 16" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 1v14M6 1v14M18 1v14" stroke="currentColor" stroke-width="1" opacity=".55"/><circle cx="9" cy="6" r="1.7" fill="currentColor"/><circle cx="15" cy="10.5" r="1.7" fill="currentColor"/></svg>
+              {t('Vue du dessus', '俯瞰で見る')}
+            </button>
           )}
         </article>
       );
@@ -344,6 +357,10 @@ if (video) {
   .curve text { font: 600 10px system-ui, -apple-system, sans-serif; fill: var(--muted); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
   .curve .val { fill: var(--text); font-weight: 800; }
 
+  /* Vue du dessus */
+  .vue { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 40px; margin-top: 9px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--accent); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+  .vue svg { width: 20px; height: 14px; flex: none; }
+
   /* Passages vidéo */
   .xbar { display: flex; align-items: center; gap: 8px; margin: 10px 0 2px; padding: 8px 12px; border-radius: 12px; background: var(--surface-2); font-size: .85rem; line-height: 1.3; }
   .xbar[hidden] { display: none; }
@@ -386,6 +403,31 @@ if (video) {
   import { reveal } from '../scripts/replay';
   import { initPassages } from '../scripts/passages-ui';
   initPassages();
+
+  // Vue du dessus : le lecteur n'est chargé qu'au premier appui.
+  const vdd = document.querySelector<HTMLDialogElement>('.fdm .vdd');
+  if (vdd) {
+    const boutons = [...document.querySelectorAll<HTMLButtonElement>('.fdm [data-vdd]')];
+    const carte = (b: HTMLButtonElement) => {
+      const texte = (s: string) => b.closest('.row')?.querySelector(s)?.textContent?.trim() ?? '';
+      // Deux cartes à la même minute : la seconde n'affiche qu'un point, la minute vient de l'étape.
+      const minute = texte('.min') || `${b.closest<HTMLElement>('.row')?.dataset.min}'`;
+      return { rang: Number(b.dataset.vdd), titre: [minute, texte('.kind'), texte('.pn')].filter(Boolean).join(' · '), court: minute };
+    };
+    let ouvrir: Promise<(c: ReturnType<typeof carte>) => void> | null = null;
+    let courant = 0;
+    // Mode replay : tant que le Match n'est pas dévoilé, on ne propose pas les Actions qui suivent celle qu'on regarde.
+    const cartes = () => {
+      const cache = document.documentElement.classList.contains('replay') && !vdd.closest('.revealed');
+      return (cache ? boutons.slice(0, courant + 1) : boutons).map(carte);
+    };
+    boutons.forEach((b, i) => b.addEventListener('click', async () => {
+      courant = i;
+      ouvrir ??= import('../scripts/vue-du-dessus').then((m) => m.lecteur(vdd, cartes));
+      try { (await ouvrir)(carte(b)); } catch { ouvrir = null; }
+    }));
+  }
+
   const root = document.querySelector<HTMLElement>('.fdm');
   if (root) {
     const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];

@@ -1,6 +1,7 @@
 // Génère un jeu de données fictif (fixtures/data) pour développer sans réseau :
 //   npx tsx scripts/make-fixtures.ts && DATA_DIR=fixtures/data npm run dev
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import type { Match, MatchAction, Meta, Player, StandingGroup, Team } from '../src/lib/types.ts';
 
 const out = 'fixtures/data';
@@ -76,6 +77,26 @@ w('players.json', players);
 w('standings.json', standings);
 w('meta.json', meta);
 w('fil-du-match.json', { '9501': fil });
+// Vue du dessus fictive de 9501, au format publié par le moteur (public/vdd/, hors du dépôt) : un essai en deux
+// plans et un drop. Deux lignes de joueurs qui avancent, certains sortent du cadre (positions estimées).
+const dm = (v: number[]) => v.map((x) => Math.round(x * 10)).map((x, i, t) => (i ? x - t[i - 1] : x));
+const planFictif = (n: number, x0: number, start: number) => {
+  const im = Array.from({ length: n }, (_, k) => k);
+  const course = (x: number, y: number, vx: number, amplitude: number, estime = 0) => ({ from: 0, x: dm(im.map((k) => x + vx * k)), y: dm(im.map((k) => y + amplitude * Math.sin(k / 6 + x))), seen: estime ? [n - estime, estime] : [n] });
+  return {
+    videoId: 'dQw4w9WgXcQ', start, frames: n,
+    camera: im.map((k) => [x0 - 22 + k, 0, x0 + 34 + k, 0, x0 + 24 + k, 70, x0 - 10 + k, 70].map(Math.round)),
+    players: (['home', 'away'] as const).flatMap((team, e) => Array.from({ length: 15 }, (_, j) => ({ team, track: e * 15 + j, ...course(x0 + e * 7 + (j % 3) * 2, 4 + j * 4.4, e ? 0.5 : 0.8, 1.5, j > 11 ? 20 : 0) }))),
+    ball: [course(x0 + 1, 22, 0.8, 3)],
+  };
+};
+mkdirSync('public/vdd', { recursive: true });
+writeFileSync('public/vdd/9501.json.gz', gzipSync(JSON.stringify({
+  format: 'vdd-positions', version: 2, match: '9501', fps: 5, pitch: { length: 1000, width: 700, inGoal: 100 },
+  colors: { home: ['#1f3f8f', '#ffffff'], away: ['#0b6b3a', '#f2c200'] },
+  actions: [[5, 'try', [planFictif(40, 45, 62), planFictif(35, 70, 75)]], [61, 'drop', [planFictif(40, 60, 410)]]]
+    .map(([minute, type, sequences]) => ({ action: fil.find((a) => a.minute === minute && a.type === type), sequences })),
+})));
 // Classement World Rugby fictif (points inventés).
 w('rankings.json', { fetchedAt: new Date(now).toISOString(), effective: '2026-12-01', entries: ['South Africa', 'Ireland', 'New Zealand', 'France', 'England', 'Argentina', 'Australia', 'Scotland', 'Italy', 'Fiji', 'Wales', 'Georgia'].map((name, i) => ({ pos: i + 1, prevPos: i + 1, pts: 92 - i * 2.5, prevPts: 92 - i * 2.5, name, abbr: null })) });
 console.log('fixtures écrites dans', out);

@@ -381,7 +381,8 @@ Issu de la session de grilling du 14 décembre 2026, après la maquette du **Fil
   - une frise de 0 à 80 min avec les actions, pour sauter de l'une à l'autre ;
   - lecture et pause, vitesses ×1, ralenti et ×¼ ;
   - les noms, qu'on peut toucher.
-- « Revoir » sur une carte du Fil du match ouvre ce lecteur directement sur l'action.
+- « Vue du dessus » sur une carte du Fil du match ouvre ce lecteur directement sur l'action.
+- **En place (22 décembre 2026)** : le bouton n'apparaît que sur les cartes dont l'Action figure dans `public/vdd/<espnId>.json.gz` ; un Match sans fichier garde sa page d'avant. Le lecteur s'ouvre en surimpression, comme celui des Passages, et n'est chargé qu'au premier appui. Une rangée de minutes passe d'une Action à l'autre, en attendant la frise de 0 à 80 min. Le score n'y est jamais écrit et, en Mode replay, les Actions suivantes ne sont pas proposées. Avec « Réduire les animations », la lecture ne part pas seule.
 - En mode replay, le score n'apparaît qu'au fil de la lecture.
 
 ### Jalons

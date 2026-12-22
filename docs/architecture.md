@@ -50,7 +50,7 @@ Public et sans secret : ce ne sont que des liens vers des vidéos publiques.
 ### Sortie : `vdd-positions` (écrit par le moteur)
 
 - **Brut**, version 1 actuelle, 10 images/s : gardé côté privé, jamais publié.
-- **Allégé**, nouvelle version 2 : 5 images/s, coordonnées en décimètres entiers, découpé **par action** (essai), avec `minute` du Fil du match, `phases` et `stats`. Publié dans `info-rugby/public/vdd/<espnId>.json.gz`, quelques centaines de Ko par match.
+- **Allégé**, version 2 (ADR 0008) : 5 images/s, décimètres entiers, rangé **par Action** du Fil du match. Publié dans `info-rugby/public/vdd/<espnId>.json.gz`, quelques dizaines de Ko par match. `phases` et `stats` s'y ajouteront quand le moteur les calculera.
 
 Le schéma est décrit une seule fois, en JSON Schema, dans `info-rugby-vision/schemas/`, et copié dans info-rugby pour les tests.
 
@@ -80,7 +80,7 @@ Hybride possible plus tard : le runner télécharge et découpe, Kaggle calcule 
 ### Cycle de vie d'une vidéo
 
 ```
-repérée ─▶ téléchargée ─▶ découpée (plans larges) ─▶ analysée ─▶ vérifiée ─▶ archivée (Drive) ─▶ publiée (à venir, format v2)
+repérée ─▶ téléchargée ─▶ découpée (plans larges) ─▶ analysée ─▶ vérifiée ─▶ archivée (Drive) ─▶ publiée (commande `publier`)
                 │                                                    │
                 └──────────────── vidéo supprimée ◀──────────────────┘ (toujours, même en échec)
 ```
@@ -116,7 +116,7 @@ Les modèles restent sous licence permissive et s'entraînent sur processeur ou 
 
 ## 6. Côté site
 
-- Le lecteur Vue du dessus (aujourd'hui `vdd/lecteur.html`) devient un composant Astro d'info-rugby, chargé à la demande depuis « Revoir » sur une carte du Fil du match.
+- Le lecteur Vue du dessus (aujourd'hui `vdd/lecteur.html`) devient un composant Astro d'info-rugby, chargé à la demande depuis « Vue du dessus » sur une carte du Fil du match (`VueDuDessus.astro`, `src/scripts/vue-du-dessus.ts`).
 - Les analyses s'affichent sur la page match, seulement quand `public/vdd/<espnId>.json.gz` existe.
 
 ## 7. Outils pour avancer avec Claude Code
@@ -148,7 +148,7 @@ Mis en place avec cette architecture (skills dans les deux dépôts, `.mcp.json`
 ## 8. Décisions à prendre (futurs ADR)
 
 1. ~~Où tourne le moteur autonome~~ : runner auto-hébergé sur l'ordinateur d'Alexis, **décidé** (ADR 0006).
-2. **Format `vdd-positions` v2** allégé et publié.
+2. ~~Format `vdd-positions` v2~~ allégé et publié : **décidé** (ADR 0008).
 3. **Stockage des positions brutes** : Google Drive (proposé) ou Releases du dépôt privé.
 4. **Numérotation des ADR** : deux branches non fusionnées créent chacune un ADR 0005 (`claude/maquette-fil-du-match` : Vue du dessus ; `claude/adoring-dijkstra-23o6b8` : Portraits). À renuméroter avant fusion.
 

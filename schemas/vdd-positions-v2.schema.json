@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "vdd-positions, version 2 (allégée)",
+  "description": "Positions publiées pour un Match, rangées par Action du Fil du match : info-rugby/public/vdd/<espnId>.json.gz. Écrit par vdd/publication.py ; info-rugby en garde une copie pour ses tests. Distances en décimètres. Repère : x de 0 (ligne d'essai gauche à l'écran) à pitch.length, y de 0 (touche du fond) à pitch.width.",
+  "type": "object",
+  "required": ["format", "version", "match", "fps", "pitch", "colors", "actions"],
+  "properties": {
+    "format": { "const": "vdd-positions" },
+    "version": { "const": 2 },
+    "match": { "type": "string", "pattern": "^[0-9]{1,12}$", "description": "Identifiant ESPN du Match." },
+    "fps": { "type": "number", "exclusiveMinimum": 0 },
+    "pitch": {
+      "type": "object",
+      "required": ["length", "width", "inGoal"],
+      "properties": {
+        "length": { "type": "integer", "minimum": 1 },
+        "width": { "type": "integer", "minimum": 1 },
+        "inGoal": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "colors": {
+      "type": "object",
+      "required": ["home", "away"],
+      "properties": { "home": { "$ref": "#/$defs/couleurs" }, "away": { "$ref": "#/$defs/couleurs" } }
+    },
+    "actions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["action", "sequences"],
+        "properties": {
+          "action": { "$ref": "#/$defs/action" },
+          "sequences": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/sequence" }, "description": "Plans de caméra analysés, dans l'ordre du jeu." }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "couleurs": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+      "description": "Maillot porté ce jour-là, puis couleur du contour."
+    },
+    "action": {
+      "type": "object",
+      "description": "Copie de l'Action de data/fil-du-match.json, pour la retrouver dans le Fil.",
+      "required": ["minute", "period", "side", "type", "playerId", "score"],
+      "properties": {
+        "minute": { "type": "integer" },
+        "added": { "type": "integer" },
+        "period": { "type": "integer" },
+        "side": { "enum": ["home", "away"] },
+        "type": { "enum": ["try", "penaltyTry", "penalty", "drop", "yellow", "red"] },
+        "playerId": { "type": ["string", "null"] },
+        "score": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer" } }
+      }
+    },
+    "sequence": {
+      "type": "object",
+      "required": ["videoId", "start", "frames", "players", "ball", "camera"],
+      "properties": {
+        "videoId": { "type": ["string", "null"], "description": "Résumé YouTube d'où viennent les positions." },
+        "start": { "type": "number", "description": "Début dans la vidéo, en secondes." },
+        "frames": { "type": "integer", "minimum": 2, "description": "Nombre d'images, à fps images par seconde." },
+        "cuts": { "type": "array", "items": { "type": "integer" }, "description": "Images où la caméra change (absent : un seul plan)." },
+        "camera": {
+          "type": "array",
+          "items": { "type": ["array", "null"], "items": { "type": "integer" } },
+          "description": "Zone filmée à chaque image, en MÈTRES : [x1, y1, x2, y2…]. null : terrain non calé."
+        },
+        "players": {
+          "type": "array",
+          "items": {
+            "allOf": [{ "$ref": "#/$defs/trajectoire" }],
+            "required": ["team", "track"],
+            "properties": {
+              "team": { "enum": ["home", "away"] },
+              "track": { "type": "integer", "description": "Même numéro dans une séquence : même joueur, perdu puis retrouvé." }
+            }
+          }
+        },
+        "ball": { "type": "array", "items": { "$ref": "#/$defs/trajectoire" } }
+      }
+    },
+    "trajectoire": {
+      "type": "object",
+      "required": ["from", "x", "y", "seen"],
+      "properties": {
+        "from": { "type": "integer", "minimum": 0, "description": "Première image." },
+        "x": { "$ref": "#/$defs/ecarts" },
+        "y": { "$ref": "#/$defs/ecarts" },
+        "seen": {
+          "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 },
+          "description": "Nombres d'images successifs vu, estimé, vu… en commençant par vu (0 si la trajectoire commence estimée)."
+        }
+      }
+    },
+    "ecarts": {
+      "type": "array", "minItems": 2, "items": { "type": "integer" },
+      "description": "Première valeur en décimètres, puis écart avec la précédente."
+    }
+  }
+}
