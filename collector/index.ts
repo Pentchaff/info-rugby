@@ -3,7 +3,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as espn from './espn.ts';
-import { chooseCandidate, lookupClubLogo, lookupFileCredits, lookupImages, lookupParcours, normName } from './wikidata.ts';
+import { chooseCandidate, lookupClubLogo, lookupFileCredits, lookupImages, lookupParcours, normName, searchParcours } from './wikidata.ts';
 import { fetchFeed, isEmbeddable, resolveChannelId, titleMatches, type FeedVideo } from './youtube.ts';
 import { exists, pool } from './http.ts';
 import { playingTime } from './minutes.ts';
@@ -17,7 +17,7 @@ const CONFIG = join(ROOT, 'config');
 const H = 3600_000;
 const D = 24 * H;
 
-const LIMITS = { summaries: 150, athletes: 400, wikidataBatches: 25, wikidataBatchSize: 40 };
+const LIMITS = { summaries: 150, athletes: 400, wikidataBatches: 25, wikidataBatchSize: 40, wikidataFuzzy: 600 };
 
 // ---------- E/S ----------
 
@@ -416,6 +416,8 @@ async function collectParcours() {
       for (const p of batch) {
         const known = [...new Set(p.appearances.map((a) => teams[a.teamId]).filter(Boolean).flatMap((t) => [t!.name, t!.espnName]))];
         const c = chooseCandidate(found.get(normName(p.name)) ?? [], known);
+        // Fiche trouvée par la recherche tolérante aux accents : la recherche exacte ne la retrouvera pas, on la garde.
+        if (!c && p.wikidata?.fuzzy && p.wikidata.qid) { p.wikidata.checkedAt = now.toISOString(); continue; }
         p.wikidata = { qid: c?.qid ?? null, checkedAt: now.toISOString(), parcours: c?.parcours ?? [] };
       }
     } catch (e) {
@@ -424,6 +426,31 @@ async function collectParcours() {
     }
     await new Promise((r) => setTimeout(r, 1500));
   }
+
+  // Repli tolérant aux accents, une fois par joueur resté sans fiche (ESPN écrit les noms sans accents).
+  const fuzzy = Object.values(players)
+    .filter((p) => p.wikidata && !p.wikidata.qid && !p.wikidata.fuzzy)
+    .slice(0, LIMITS.wikidataFuzzy);
+  log(`parcours Wikidata, recherche tolérante aux accents : ${fuzzy.length}`);
+  let found = 0;
+  for (const p of fuzzy) {
+    try {
+      const known = [...new Set(p.appearances.map((a) => teams[a.teamId]).filter(Boolean).flatMap((t) => [t!.name, t!.espnName]))];
+      const cands = await searchParcours(p.name);
+      // Même règle que la recherche exacte : un seul joueur de ce nom, ou un club en commun.
+      const c = chooseCandidate(cands, known);
+      p.wikidata = { qid: c?.qid ?? null, checkedAt: now.toISOString(), parcours: c?.parcours ?? [], fuzzy: true };
+      if (c) {
+        found++;
+        delete p.portraitCheckedAt; // portrait cherché juste après (collectPortraits)
+      }
+    } catch (e) {
+      fail(`Wikidata (recherche ${p.name})`, e);
+      break;
+    }
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  if (fuzzy.length) log(`  fiches retrouvées : ${found}`);
 }
 
 // ---------- Portraits (ADR 0007) ----------
