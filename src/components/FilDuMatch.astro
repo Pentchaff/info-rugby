@@ -123,6 +123,7 @@ if (video) {
       <div class="xhead"><strong class="xtitle"></strong><button class="xclose" type="button" aria-label={t('Fermer', '閉じる')}>✕</button></div>
       <div class="xframe"></div>
       <div class="xangles" role="group" aria-label={t('Angles', 'アングル')}></div>
+      <p class="xstate" hidden></p>
       <p class="xsrc small muted">{t('Tiré du résumé officiel', '公式ハイライトより')} · {video.channel} · <a class="link" href={`https://www.youtube.com/watch?v=${video.videoId}`} target="_blank" rel="noopener">YouTube</a></p>
     </dialog>
   )}
@@ -350,10 +351,18 @@ if (video) {
   .xmsg { flex: 1; min-width: 0; }
   .xmsg :global(a) { color: var(--accent); }
   .xgo { flex: none; padding: 5px 10px; font-size: .8rem; }
-  .fc :global(.vid) { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 99px; padding: 5px 10px; font: inherit; font-size: .8rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
-  .fc :global(.vid b) { color: var(--accent); }
-  .xdlg { width: min(720px, calc(100vw - 16px)); max-width: none; padding: 0; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
-  .xdlg::backdrop { background: rgb(0 0 0 / 60%); }
+  /* Carte touchable : elle ouvre le lecteur ; pastille ▶ quand son Passage est retrouvé. */
+  .fc[data-x].tap { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .fc[data-x].tap:active { transform: scale(.98); }
+  .fc :global(.vbadge) { margin-left: auto; flex: none; width: 22px; height: 22px; border-radius: 11px; display: inline-grid; place-items: center; padding-left: 2px; background: var(--accent); color: var(--accent-contrast); font-size: .62rem; }
+  .fc.playing { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
+  /* Lecteur en surimpression, en bas de l'écran : le Fil reste visible au-dessus. */
+  .xdlg { position: fixed; inset: auto 0 calc(8px + env(safe-area-inset-bottom)) 0; margin: 0 auto; width: min(720px, calc(100vw - 16px)); max-width: none; padding: 0; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); box-shadow: 0 10px 40px rgb(0 0 0 / 35%); }
+  .xdlg[open] { animation: monte .25s cubic-bezier(.2, .8, .3, 1); }
+  @keyframes monte { from { transform: translateY(40px); opacity: 0; } }
+  .xdlg::backdrop { background: rgb(0 0 0 / 25%); }
+  .xstate { margin: 0; padding: 10px 12px 0; font-size: .9rem; line-height: 1.35; }
+  .xstate :global(a) { color: var(--accent); }
   .xhead { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
   .xtitle { flex: 1; min-width: 0; font-size: .95rem; }
   .xclose { border: 0; background: var(--surface-2); color: var(--text); width: 32px; height: 32px; border-radius: 16px; font-size: 1rem; cursor: pointer; }
@@ -363,6 +372,7 @@ if (video) {
   .xangles :global(button) { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
   .xangles :global(button[aria-pressed='true']) { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
   .xsrc { padding: 8px 12px 12px; margin: 0; }
+  .xframe[hidden], .xangles[hidden] { display: none; }
 
   @media (prefers-reduced-motion: reduce) {
     .fdm *, .fdm *::before, .fdm *::after { animation: none !important; transition: none !important; }

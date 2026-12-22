@@ -143,4 +143,4 @@ export async function chercherPassages(videoId: string, titre: string, cibles: C
 
 /** Adresse du lecteur intégré, calé sur un passage. */
 export const embedUrl = (videoId: string, p: Passage) =>
-  `https://www.youtube.com/embed/${videoId}?start=${Math.floor(p.debut)}&end=${Math.ceil(p.fin)}&autoplay=1&rel=0&playsinline=1&origin=${encodeURIComponent(location.origin)}`;
+  `https://www.youtube.com/embed/${videoId}?start=${Math.floor(p.debut)}${p.fin > p.debut ? `&end=${Math.ceil(p.fin)}` : ''}&autoplay=1&rel=0&playsinline=1&origin=${encodeURIComponent(location.origin)}`;
