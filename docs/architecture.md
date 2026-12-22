@@ -37,11 +37,12 @@ Deux dépôts, comme aujourd'hui, avec une frontière nette :
 
 ### Entrée : `data/videos.json` (écrit par la collecte d'info-rugby)
 
-La collecte lit déjà les flux RSS des Chaînes officielles. Elle ajoute les **résumés longs** (titre et durée > 6 min) des matchs suivis :
+La collecte lit déjà les flux RSS des Chaînes officielles. Elle y ajoute les Résumés des Matchs terminés (`collector/videos.ts`), sauf les directs et les matchs entiers. Les flux RSS ne donnent pas la durée : c'est le moteur qui écarte, avant de télécharger, ce qui ne dure pas de 6 à 30 min.
 
 ```json
 { "videos": [ { "espnId": "604256", "competition": "champions-cup", "videoId": "abc123",
-                "url": "https://www.youtube.com/watch?v=abc123", "publishedAt": "…", "durationS": 812 } ] }
+                "url": "https://www.youtube.com/watch?v=abc123", "title": "…", "publishedAt": "…",
+                "home": { "name": "Toulouse", "colors": ["#c8102e", "#111111"] }, "away": { "name": "…", "colors": null } } ] }
 ```
 
 Public et sans secret : ce ne sont que des liens vers des vidéos publiques.
@@ -79,13 +80,13 @@ Hybride possible plus tard : le runner télécharge et découpe, Kaggle calcule 
 ### Cycle de vie d'une vidéo
 
 ```
-repérée ─▶ téléchargée ─▶ découpée (plans larges) ─▶ analysée ─▶ vérifiée ─▶ publiée
+repérée ─▶ téléchargée ─▶ découpée (plans larges) ─▶ analysée ─▶ vérifiée ─▶ archivée (Drive) ─▶ publiée (à venir, format v2)
                 │                                                    │
                 └──────────────── vidéo supprimée ◀──────────────────┘ (toujours, même en échec)
 ```
 
 - L'état de chaque vidéo est tenu dans `info-rugby-vision/etat/travaux.json` (commité par le runner) : jamais deux traitements, relance possible d'une étape.
-- **Suppression garantie** : la vidéo vit dans un dossier temporaire supprimé en fin de travail (`finally`), et un balayage supprime tout fichier vidéo de plus de 24 h. Le test du moteur vérifie qu'aucun fichier ne reste.
+- **Suppression garantie** : la vidéo vit dans un dossier provisoire supprimé en fin de travail (`finally`), réussite, échec ou annulation. Si l'ordinateur s'éteint en plein calcul, le passage suivant commence par tout purger, et le workflow purge encore à la fin. Les tests du moteur vérifient chaque cas, y compris un processus tué net.
 - **Vérification automatique** avant publication : accord des lignes > seuil, erreur de reprojection < 0,5 m, au moins N joueurs par image. Un essai qui échoue est écarté et noté, pas publié.
 
 ### Découpage d'un résumé en actions
