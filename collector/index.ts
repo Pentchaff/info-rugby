@@ -8,6 +8,7 @@ import { fetchFeed, isEmbeddable, resolveChannelId, titleMatches, type FeedVideo
 import { exists, pool } from './http.ts';
 import { playingTime } from './minutes.ts';
 import { buildFil } from './fil.ts';
+import { videosToAnalyse } from './videos.ts';
 import { fetchWorldRanking } from './worldrugby.ts';
 import type { CompetitionConfig, Match, MatchAction, Meta, Player, StandingGroup, Team, WorldRanking } from '../src/lib/types.ts';
 
@@ -48,11 +49,17 @@ function writeJson(file: string, data: unknown) {
   writeFileSync(join(DATA, file), s);
 }
 
+/** File du moteur de vision : `{ "videos": [...] }`, une vidéo par ligne. */
+function writeVideos(videos: unknown[]) {
+  writeFileSync(join(DATA, 'videos.json'), `{ "videos": [\n${videos.map((v) => JSON.stringify(v)).join(',\n')}\n] }\n`);
+}
+
 const competitions: CompetitionConfig[] = JSON.parse(readFileSync(join(CONFIG, 'competitions.json'), 'utf8')).competitions.filter((c: CompetitionConfig) => c.enabled !== false);
 const teamNames: Record<string, { fr: string; aliases: string[] }> = JSON.parse(readFileSync(join(CONFIG, 'teams.json'), 'utf8')).teams;
 const ytChannels: { handle: string; channelId: string; competitions: string[] }[] = JSON.parse(
   readFileSync(join(CONFIG, 'youtube.json'), 'utf8'),
 ).channels;
+const teamColors: Record<string, [string, string]> = JSON.parse(readFileSync(join(CONFIG, 'couleurs.json'), 'utf8')).couleurs;
 
 function seasonBounds(now: Date) {
   const y = now.getUTCMonth() >= 7 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
@@ -641,6 +648,7 @@ async function main() {
   meta.lastRun = { mode, at: now.toISOString(), durationSec: Math.round((Date.now() - t0) / 1000) };
 
   writeJson('matches.json', matches);
+  writeVideos(videosToAnalyse(matches, teams, teamColors));
   writeJson('teams.json', teams);
   writeJson('players.json', players);
   for (const id of Object.keys(fils)) if (!byId.has(id) || new Date(byId.get(id)!.date) < season.start) delete fils[id];
