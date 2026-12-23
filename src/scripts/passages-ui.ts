@@ -47,7 +47,7 @@ export function initPassages() {
     c.tabIndex = 0;
     c.setAttribute('aria-label', `${c.querySelector('.kind')?.textContent ?? ''} ${c.querySelector('.pn')?.textContent ?? ''} · ${t('voir la vidéo', '動画を見る')}`);
     const ouvrirSi = (e: Event) => {
-      if ((e.target as HTMLElement).closest('a')) return; // le nom du Joueur garde son lien
+      if ((e.target as HTMLElement).closest('a, button')) return; // le nom du Joueur garde son lien, « Vue du dessus » son bouton
       e.preventDefault();
       ouvrir(c);
     };
