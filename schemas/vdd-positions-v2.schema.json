@@ -31,7 +31,8 @@
         "required": ["action", "sequences"],
         "properties": {
           "action": { "$ref": "#/$defs/action" },
-          "sequences": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/sequence" }, "description": "Plans de caméra analysés, dans l'ordre du jeu." }
+          "sequences": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/sequence" }, "description": "Plans de caméra analysés, dans l'ordre du jeu." },
+          "stats": { "$ref": "#/$defs/mesures" }
         }
       }
     }
@@ -54,6 +55,24 @@
         "type": { "enum": ["try", "penaltyTry", "penalty", "drop", "yellow", "red"] },
         "playerId": { "type": ["string", "null"] },
         "score": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer" } }
+      }
+    },
+    "mesures": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "description": "Mesures d'un essai (vdd/statistiques.py), en MÈTRES et secondes, tirées des seules positions vues. Un champ absent : pas assez sûr.",
+      "properties": {
+        "ballStart": { "type": "integer", "minimum": 0, "description": "Distance du ballon à la ligne d'essai attaquée, au départ de l'action." },
+        "ballWidth": { "type": "integer", "minimum": 0, "description": "Largeur de terrain balayée par le ballon." },
+        "bestGain": {
+          "type": "object",
+          "required": ["metres", "seconds"],
+          "additionalProperties": false,
+          "properties": { "metres": { "type": "integer", "minimum": 1 }, "seconds": { "type": "number", "exclusiveMinimum": 0 } },
+          "description": "Plus grande avancée du ballon vers la ligne en 2 à 5 s, hors jeu au pied."
+        },
+        "defenceWidth": { "type": "integer", "minimum": 0, "description": "Écart en largeur entre les défenseurs extrêmes, au départ de l'action." }
       }
     },
     "sequence": {

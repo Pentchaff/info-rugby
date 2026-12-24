@@ -1,7 +1,7 @@
 // Lecteur de la Vue du dessus (SPEC §12), chargé à la première ouverture depuis une carte du Fil du match.
 // Dérivé de vdd/lecteur.html du moteur. Les positions sont déjà lissées par le moteur : ici, on interpole entre deux images.
 import { t } from './lang';
-import { lisible, positions, vus, type DocVdd, type PlanVdd, type Trajectoire } from '../lib/vdd-format';
+import { a5pres, lisible, positions, vus, type DocVdd, type PlanVdd, type StatsVdd, type Trajectoire } from '../lib/vdd-format';
 
 const NS = 'http://www.w3.org/2000/svg';
 const FONDU = 0.4; // s : apparition et disparition d'un joueur
@@ -102,13 +102,24 @@ function preparer(plan: PlanVdd, doc: DocVdd, options: { trainees: () => boolean
   return { groupe, dessiner, images: plan.frames };
 }
 
+/** L'action en chiffres : [libellé, valeur], seulement ce que le moteur a jugé assez sûr. */
+function chiffres(s: StatsVdd = {}): [string, string][] {
+  const m = (v: number) => t(`≈ ${a5pres(v)} m`, `約${a5pres(v)}m`);
+  const out: [string, string][] = [];
+  if (s.ballStart !== undefined) out.push([t("Départ, distance à la ligne d'essai", '起点からゴールラインまで'), a5pres(s.ballStart) ? m(s.ballStart) : t('Sur la ligne', 'ゴールライン際')]);
+  if (s.bestGain) out.push([t('Meilleure avancée du ballon', 'ボールの最大前進'), t(`${m(s.bestGain.metres)} en ${Math.round(s.bestGain.seconds)} s`, `${Math.round(s.bestGain.seconds)}秒で${m(s.bestGain.metres)}`)]);
+  if (s.ballWidth !== undefined) out.push([t('Largeur balayée par le ballon', 'ボールが動いた横幅'), m(s.ballWidth)]);
+  if (s.defenceWidth !== undefined) out.push([t('Largeur de la défense au départ', '起点での守備ラインの幅'), m(s.defenceWidth)]);
+  return out;
+}
+
 export interface CarteVdd { rang: number; titre: string; court: string }
 
 /** Branche le lecteur ; rend la fonction qui l'ouvre sur une Action. `cartes()` : celles qu'on peut proposer maintenant. */
 export function lecteur(dlg: HTMLDialogElement, cartes: () => CarteVdd[]) {
   const $ = <E extends Element>(s: string) => dlg.querySelector<E>(s)!;
   const svg = $<SVGSVGElement>('.vfig svg'), msg = $<HTMLElement>('.vmsg'), play = $<HTMLButtonElement>('.vplay');
-  const pos = $<HTMLInputElement>('.vpos'), temps = $<HTMLElement>('.vtime'), autres = $<HTMLElement>('.vautres');
+  const pos = $<HTMLInputElement>('.vpos'), temps = $<HTMLElement>('.vtime'), autres = $<HTMLElement>('.vautres'), stats = $<HTMLElement>('.vstats');
   const trainees = $<HTMLInputElement>('.vtr'), zone = $<HTMLInputElement>('.vcam');
   const options = { trainees: () => trainees.checked, zone: () => zone.checked };
   let doc: Promise<DocVdd> | null = null;
@@ -166,6 +177,7 @@ export function lecteur(dlg: HTMLDialogElement, cartes: () => CarteVdd[]) {
     svg.replaceChildren();
     pos.disabled = play.disabled = true;
     temps.textContent = '';
+    stats.hidden = true;
     $('.vtitle').textContent = carte.titre;
     msg.textContent = t('Chargement…', '読み込み中…');
     const liste = cartes();
@@ -190,6 +202,14 @@ export function lecteur(dlg: HTMLDialogElement, cartes: () => CarteVdd[]) {
       svg.append(terrain(L, W, G), ...prets.map((p) => p.groupe));
       plans = prets;
       for (const c of ['home', 'away'] as const) $<HTMLElement>(`[data-c="${c}"]`).style.cssText = `background:${d.colors[c][0]};border-color:${d.colors[c][1]}`;
+      stats.replaceChildren(...chiffres(d.actions[carte.rang].stats).map(([nom, valeur]) => {
+        const bloc = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+        dt.textContent = nom;
+        dd.textContent = valeur;
+        bloc.append(dt, dd);
+        return bloc;
+      }));
+      stats.hidden = !stats.childElementCount;
       total = plans.reduce((n, p) => n + p.images, 0) - 1;
       k = 0;
       pos.max = String(total);

@@ -95,7 +95,7 @@ writeFileSync('public/vdd/9501.json.gz', gzipSync(JSON.stringify({
   format: 'vdd-positions', version: 2, match: '9501', fps: 5, pitch: { length: 1000, width: 700, inGoal: 100 },
   colors: { home: ['#1f3f8f', '#ffffff'], away: ['#0b6b3a', '#f2c200'] },
   actions: [[5, 'try', [planFictif(40, 45, 62), planFictif(35, 70, 75)]], [61, 'drop', [planFictif(40, 60, 410)]]]
-    .map(([minute, type, sequences]) => ({ action: fil.find((a) => a.minute === minute && a.type === type), sequences })),
+    .map(([minute, type, sequences]) => ({ action: fil.find((a) => a.minute === minute && a.type === type), sequences, ...(type === 'try' && { stats: { ballStart: 54, ballWidth: 6, bestGain: { metres: 19, seconds: 4.8 }, defenceWidth: 62 } }) })),
 })));
 // Classement World Rugby fictif (points inventés).
 w('rankings.json', { fetchedAt: new Date(now).toISOString(), effective: '2026-12-01', entries: ['South Africa', 'Ireland', 'New Zealand', 'France', 'England', 'Argentina', 'Australia', 'Scotland', 'Italy', 'Fiji', 'Wales', 'Georgia'].map((name, i) => ({ pos: i + 1, prevPos: i + 1, pts: 92 - i * 2.5, prevPts: 92 - i * 2.5, name, abbr: null })) });

@@ -19,6 +19,13 @@ export interface PlanVdd {
   players: (Trajectoire & { team: 'home' | 'away'; track: number })[];
   ball: Trajectoire[];
 }
+/** Mesures d'un essai, en mètres et secondes (vdd/statistiques.py du moteur). Champ absent : pas assez sûr. */
+export interface StatsVdd {
+  ballStart?: number; // distance à la ligne d'essai attaquée, au départ
+  ballWidth?: number; // largeur balayée par le ballon
+  bestGain?: { metres: number; seconds: number };
+  defenceWidth?: number; // au départ
+}
 export interface DocVdd {
   format: 'vdd-positions';
   version: 2;
@@ -26,7 +33,7 @@ export interface DocVdd {
   fps: number;
   pitch: { length: number; width: number; inGoal: number }; // décimètres
   colors: Record<'home' | 'away', [string, string]>;
-  actions: { action: MatchAction; sequences: PlanVdd[] }[];
+  actions: { action: MatchAction; sequences: PlanVdd[]; stats?: StatsVdd }[];
 }
 
 export const lisible = (d: any): d is DocVdd => d?.format === 'vdd-positions' && d.version === 2 && Array.isArray(d.actions);
@@ -36,6 +43,9 @@ export function positions(ecarts: number[]): number[] {
   let v = 0;
   return ecarts.map((e) => (v += e) / 10);
 }
+
+/** Les positions sont justes à 3 m près environ : afficher au mètre promettrait trop. */
+export const a5pres = (metres: number): number => Math.round(metres / 5) * 5;
 
 /** Longueurs « vu, estimé, vu… » → 1 (vu) ou 0 (estimé) par image. */
 export const vus = (longueurs: number[]): number[] => longueurs.flatMap((n, k) => Array<number>(n).fill(k % 2 ? 0 : 1));

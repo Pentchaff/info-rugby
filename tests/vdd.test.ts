@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { Ajv2020 } from 'ajv/dist/2020.js';
-import { lisible, positions, retrouver, vus } from '../src/lib/vdd-format';
+import { a5pres, lisible, positions, retrouver, vus } from '../src/lib/vdd-format';
 import { vuesDuMatch } from '../src/lib/vdd';
 import type { MatchAction } from '../src/lib/types';
 
@@ -13,6 +13,7 @@ const action = (minute: number, type: MatchAction['type'], score: [number, numbe
 
 test('les écarts redonnent les positions en mètres', () => {
   assert.deepEqual(positions([205, -3, 0, 10]), [20.5, 20.2, 20.2, 21.2]);
+  assert.deepEqual([0, 2, 3, 41, 66].map(a5pres), [0, 0, 5, 40, 65]);
   assert.deepEqual(vus([0, 2, 1]), [0, 0, 1]);
   assert.deepEqual(vus([2, 1]), [1, 1, 0]);
 });
