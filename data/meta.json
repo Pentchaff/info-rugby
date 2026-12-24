@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-24T09:30:00.383Z",
-  "lastFullAt": "2026-12-24T09:30:00.383Z",
+  "updatedAt": "2026-12-24T16:48:12.031Z",
+  "lastFullAt": "2026-12-24T16:48:12.031Z",
   "season": {
     "start": "2026-08-01T00:00:00.000Z",
     "end": "2027-07-31T23:59:00.000Z",
@@ -54,18 +54,14 @@
   },
   "errors": [
     "calendrier nations-championship (17567): HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard",
-    "matchs nations-championship 20261222: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261222",
-    "matchs nations-championship 20261225: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261225",
     "matchs nations-championship 20261224: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261224",
-    "matchs tests 20261223: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/289234/scoreboard?dates=20261223",
-    "matchs tests 20261226: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/289234/scoreboard?dates=20261226",
-    "matchs tests 20261225: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/289234/scoreboard?dates=20261225",
-    "classement World Rugby: api.wr-rims-prod.pulselive.com : HTTP 401 https://api.wr-rims-prod.pulselive.com/rugby/v3/rankings/mru?language=en ; api.wr-rrc.worldrugby.org : fetch failed (ENOTFOUND) ; cmsapi.pulselive.com : HTTP 401 https://cmsapi.pulselive.com/rugby/rankings/mru?language=en&client=pulse"
+    "matchs nations-championship 20261226: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261226",
+    "matchs nations-championship 20261227: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261227"
   ],
   "lastRun": {
     "mode": "full",
-    "at": "2026-12-24T09:30:00.383Z",
-    "durationSec": 35
+    "at": "2026-12-24T16:48:12.031Z",
+    "durationSec": 26
   },
   "doneDays": {
     "top14": [
@@ -1223,5 +1219,5 @@
       "20261221"
     ]
   },
-  "lastFarAt": "2026-12-23T17:37:44.612Z"
+  "lastFarAt": "2026-12-24T16:48:12.031Z"
 }
