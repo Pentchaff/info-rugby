@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-23T17:37:44.612Z",
-  "lastFullAt": "2026-12-23T17:37:44.612Z",
+  "updatedAt": "2026-12-24T02:44:38.481Z",
+  "lastFullAt": "2026-12-24T02:44:38.481Z",
   "season": {
     "start": "2026-08-01T00:00:00.000Z",
     "end": "2027-07-31T23:59:00.000Z",
@@ -54,14 +54,14 @@
   },
   "errors": [
     "calendrier nations-championship (17567): HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard",
+    "matchs nations-championship 20261223: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261223",
     "matchs nations-championship 20261224: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261224",
-    "matchs nations-championship 20261222: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261222",
-    "matchs nations-championship 20261223: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261223"
+    "matchs nations-championship 20261222: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261222"
   ],
   "lastRun": {
     "mode": "full",
-    "at": "2026-12-23T17:37:44.612Z",
-    "durationSec": 29
+    "at": "2026-12-24T02:44:38.481Z",
+    "durationSec": 11
   },
   "doneDays": {
     "top14": [
@@ -201,7 +201,8 @@
       "20261217",
       "20261218",
       "20261219",
-      "20261220"
+      "20261220",
+      "20261221"
     ],
     "champions-cup": [
       "20260801",
@@ -345,7 +346,8 @@
       "20261217",
       "20261218",
       "20261219",
-      "20261220"
+      "20261220",
+      "20261221"
     ],
     "challenge-cup": [
       "20260801",
@@ -489,7 +491,8 @@
       "20261217",
       "20261218",
       "20261219",
-      "20261220"
+      "20261220",
+      "20261221"
     ],
     "six-nations": [
       "20260801",
@@ -633,7 +636,8 @@
       "20261217",
       "20261218",
       "20261219",
-      "20261220"
+      "20261220",
+      "20261221"
     ],
     "nations-championship": [
       "20260801",
@@ -921,7 +925,8 @@
       "20261217",
       "20261218",
       "20261219",
-      "20261220"
+      "20261220",
+      "20261221"
     ],
     "rugby-championship": [
       "20260801",
@@ -1065,7 +1070,8 @@
       "20261217",
       "20261218",
       "20261219",
-      "20261220"
+      "20261220",
+      "20261221"
     ],
     "coupe-du-monde": [
       "20260801",
@@ -1209,7 +1215,8 @@
       "20261217",
       "20261218",
       "20261219",
-      "20261220"
+      "20261220",
+      "20261221"
     ]
   },
   "lastFarAt": "2026-12-23T17:37:44.612Z"
