@@ -384,6 +384,7 @@ Issu de la session de grilling du 14 décembre 2026, après la maquette du **Fil
 - « Vue du dessus » sur une carte du Fil du match ouvre ce lecteur directement sur l'action.
 - **En place (22 décembre 2026)** : le bouton n'apparaît que sur les cartes dont l'Action figure dans `public/vdd/<espnId>.json.gz` ; un Match sans fichier garde sa page d'avant. Le lecteur s'ouvre en surimpression, comme celui des Passages, et n'est chargé qu'au premier appui. Une rangée de minutes passe d'une Action à l'autre, en attendant la frise de 0 à 80 min. Le score n'y est jamais écrit et, en Mode replay, les Actions suivantes ne sont pas proposées. Avec « Réduire les animations », la lecture ne part pas seule.
 - En mode replay, le score n'apparaît qu'au fil de la lecture.
+- **L'action en chiffres (24 décembre 2026)** : sous le terrain, jusqu'à quatre mesures d'un essai (départ de l'action, meilleure avancée du ballon, largeur balayée, largeur de la défense), arrondies à 5 m. Une mesure que le moteur ne juge pas assez sûre n'est pas affichée.
 
 ### Jalons
 

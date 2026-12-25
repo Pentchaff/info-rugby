@@ -50,7 +50,7 @@ Public et sans secret : ce ne sont que des liens vers des vidéos publiques.
 ### Sortie : `vdd-positions` (écrit par le moteur)
 
 - **Brut**, version 1 actuelle, 10 images/s : gardé côté privé, jamais publié.
-- **Allégé**, version 2 (ADR 0008) : 5 images/s, décimètres entiers, rangé **par Action** du Fil du match. Publié dans `info-rugby/public/vdd/<espnId>.json.gz`, quelques dizaines de Ko par match. `phases` et `stats` s'y ajouteront quand le moteur les calculera.
+- **Allégé**, version 2 (ADR 0008) : 5 images/s, décimètres entiers, rangé **par Action** du Fil du match. Publié dans `info-rugby/public/vdd/<espnId>.json.gz`, quelques dizaines de Ko par match. Chaque essai peut y porter ses mesures (`stats`) ; `phases` s'y ajoutera quand le moteur les calculera.
 
 Le schéma est décrit une seule fois, en JSON Schema, dans `info-rugby-vision/schemas/`, et copié dans info-rugby pour les tests.
 
@@ -108,6 +108,8 @@ Jalon 2 du moteur : coupures de plan (déjà dans `vdd/plans.py`), ralentis et g
 Par ordre de mise en œuvre, du plus sûr au plus ambitieux :
 
 1. **Mesures géométriques** (sans apprentissage) sur les positions : distance, vitesse de pointe, carte d'occupation, largeur et hauteur de la ligne de défense, nombre de joueurs dans un rayon du ballon.
+   - **Premier lot en place** (24 décembre 2026, `vdd/statistiques.py`), par essai : distance à la ligne au départ, largeur balayée par le ballon, meilleure avancée en 2 à 5 s, largeur de la défense au départ. Affichées dans le lecteur, arrondies à 5 m.
+   - **Écartés pour l'instant** : vitesse de pointe et distance par joueur. Les sprints sont filmés en plan serré, où l'étalonnage suit la caméra, et la plupart des joueurs y sont hors champ. La carte d'occupation attend plusieurs essais par Match.
 2. **Phases de jeu** : d'abord Gemini sur quelques images de chaque plan (déjà prévu), puis un classifieur léger (scikit-learn) entraîné sur ces étiquettes à partir des positions seules, pour ne plus dépendre de Gemini.
 3. **Fiches de course et Trajectoires types** (jalon 3) : apprises sur les moments où les joueurs sont vus, base des Positions estimées.
 4. **Identité des joueurs** (jalon 4) : lecture des numéros, poste attendu, événements du Fil du match.
