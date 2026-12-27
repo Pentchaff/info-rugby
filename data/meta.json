@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T15:43:29.110Z",
+  "updatedAt": "2026-12-27T20:10:31.596Z",
   "lastFullAt": "2026-12-27T15:43:29.110Z",
   "season": {
     "start": "2026-08-01T00:00:00.000Z",
@@ -53,21 +53,14 @@
     "@LNRofficiel": "UCbFKMZb7vDQ4wl6UIqq4DNw"
   },
   "errors": [
-    "calendrier nations-championship (17567): HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard",
-    "matchs nations-championship 20261225: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261225",
     "matchs nations-championship 20261226: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261226",
-    "matchs nations-championship 20261229: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261229",
-    "calendrier tests (289234): HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/289234/scoreboard",
-    "matchs tests 20261225: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/289234/scoreboard?dates=20261225",
-    "matchs tests 20261226: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/289234/scoreboard?dates=20261226",
-    "matchs tests 20261228: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/289234/scoreboard?dates=20261228",
-    "matchs rugby-championship 20261228: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/244293/scoreboard?dates=20261228",
-    "feuille de match 604448: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604448"
+    "matchs nations-championship 20261227: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261227",
+    "matchs nations-championship 20261228: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261228"
   ],
   "lastRun": {
-    "mode": "full",
-    "at": "2026-12-27T15:43:29.110Z",
-    "durationSec": 16
+    "mode": "light",
+    "at": "2026-12-27T20:10:31.596Z",
+    "durationSec": 2
   },
   "doneDays": {
     "top14": [
