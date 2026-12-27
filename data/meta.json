@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-27T08:39:26.759Z",
-  "lastFullAt": "2026-12-27T08:39:26.759Z",
+  "updatedAt": "2026-12-27T15:43:29.110Z",
+  "lastFullAt": "2026-12-27T15:43:29.110Z",
   "season": {
     "start": "2026-08-01T00:00:00.000Z",
     "end": "2027-07-31T23:59:00.000Z",
@@ -54,14 +54,20 @@
   },
   "errors": [
     "calendrier nations-championship (17567): HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard",
+    "matchs nations-championship 20261225: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261225",
+    "matchs nations-championship 20261226: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261226",
     "matchs nations-championship 20261229: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261229",
-    "matchs nations-championship 20261228: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261228",
-    "matchs nations-championship 20261225: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261225"
+    "calendrier tests (289234): HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/289234/scoreboard",
+    "matchs tests 20261225: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/289234/scoreboard?dates=20261225",
+    "matchs tests 20261226: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/289234/scoreboard?dates=20261226",
+    "matchs tests 20261228: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/289234/scoreboard?dates=20261228",
+    "matchs rugby-championship 20261228: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/244293/scoreboard?dates=20261228",
+    "feuille de match 604448: HTTP 403 https://site.api.espn.com/apis/site/v2/sports/rugby/270559/summary?event=604448"
   ],
   "lastRun": {
     "mode": "full",
-    "at": "2026-12-27T08:39:26.759Z",
-    "durationSec": 35
+    "at": "2026-12-27T15:43:29.110Z",
+    "durationSec": 16
   },
   "doneDays": {
     "top14": [
@@ -1240,5 +1246,5 @@
       "20261224"
     ]
   },
-  "lastFarAt": "2026-12-26T14:29:27.898Z"
+  "lastFarAt": "2026-12-27T15:43:29.110Z"
 }
