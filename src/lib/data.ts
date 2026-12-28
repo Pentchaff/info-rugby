@@ -1,6 +1,7 @@
 // Chargement des données au moment du build (pages pré-générées).
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { porteursParNumero } from './feuille';
 import type { CompetitionConfig, Match, MatchAction, Meta, Player, StandingGroup, Team, WorldRanking } from './types';
 
 const ROOT = process.cwd();
@@ -155,6 +156,8 @@ export const liveAttrs = (m: Match) =>
 
 export const matchById = new Map(matches.map((m) => [m.id, m]));
 export const competitionBySlug = new Map(competitions.map((c) => [c.slug, c]));
+/** Qui a porté chaque numéro cette saison, équipe par équipe (Feuille de match, SPEC §11.2). */
+export const porteurs = porteursParNumero(players, (id) => matchById.has(id));
 
 // ---------- URL ----------
 
@@ -195,9 +198,11 @@ export function diffusion(m: Match): { name: string; source: DiffusionSource } {
 
 // ---------- Équipes / joueurs ----------
 
+// Commons limite le débit des vignettes hors de ses tailles standard : on arrondit à la taille au-dessus.
+const TAILLES_COMMONS = [120, 250, 330, 500, 960];
 /** Vignette du Portrait servie par Wikimedia Commons (ADR 0007), ou null. */
 export const portraitUrl = (p: Player | undefined, width = 120): string | null =>
-  p?.portrait ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(p.portrait.file)}?width=${width}` : null;
+  p?.portrait ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(p.portrait.file)}?width=${TAILLES_COMMONS.find((w) => w >= width) ?? 960}` : null;
 /** Page du fichier sur Commons (attribution). */
 export const portraitPage = (p: Player): string | null =>
   p.portrait ? `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.portrait.file.replace(/ /g, '_'))}` : null;
