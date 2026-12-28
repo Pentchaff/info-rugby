@@ -1,0 +1,73 @@
+---
+// Feuille de match (SPEC §11.2) : liste par numéro, avec Portrait ou Médaillon. À droite, en transparent,
+// les Joueurs absents de ce Match qui ont porté le même numéro dans d'autres Matchs de la saison.
+import Medaillon from './Medaillon.astro';
+import { matchById, players, porteurs, positionFr } from '../lib/data';
+import { absentsDuNumero } from '../lib/feuille';
+import { useI18n } from '../lib/i18n';
+import type { Match } from '../lib/types';
+
+interface Props { match: Match }
+const { match: m } = Astro.props;
+const L = useI18n(Astro);
+const { t } = L;
+
+const name = (id: string) => players[id]?.name ?? '?';
+const hasPage = (id: string) => (players[id]?.appearances ?? []).some((a) => matchById.has(a.matchId));
+const equipes = (['home', 'away'] as const).map((side) => {
+  const lignes = (m.lineups?.[side] ?? []).map((e) => ({ ...e, absents: absentsDuNumero(porteurs, m[side].teamId, e.jersey, m.lineups![side]) }));
+  return { side, team: L.team(m[side].teamId), groupes: [lignes.filter((e) => e.starter), lignes.filter((e) => !e.starter)] };
+});
+const avecAbsents = equipes.some((e) => e.groupes.flat().some((l) => l.absents.length > 0));
+const libelle = (id: string, n: number, jersey: number | null) =>
+  t(`${name(id)}, absent de ce match, ${n} match${n > 1 ? 's' : ''} avec le n° ${jersey}`, `${name(id)}（この試合は不出場、背番号${jersey}で${n}試合）`);
+---
+{avecAbsents && <p class="muted small legende">{t('En transparent : absents de ce match, ils ont porté le même numéro cette saison.', '半透明：この試合には不在で、今季同じ背番号をつけた選手。')}</p>}
+<section class="card pad equipes">
+  {equipes.map(({ side, team, groupes }) => (
+    <div>
+      <h3>{team.name}</h3>
+      {groupes.map((lignes, i) => lignes.length > 0 && (
+        <>
+          {i === 1 && <p class="muted small bench-title">{t('Remplaçants', 'リザーブ')}</p>}
+          <ol class="lineup">
+            {lignes.map((e) => (
+              <li>
+                <span class="num">{e.jersey ?? ''}</span>
+                {hasPage(e.playerId)
+                  ? <a class="joueur" href={L.playerUrl(e.playerId)}><Medaillon playerId={e.playerId} team={team} side={side} /><span class="nom">{name(e.playerId)}{e.starter && <span class="muted pos">{L.pos(positionFr(e.position, e.jersey))}</span>}</span></a>
+                  : <span class="joueur muted" title={m.status === 'final' ? t("N'est pas entré en jeu", '出場なし') : undefined}><Medaillon playerId={e.playerId} team={team} side={side} /><span class="nom">{name(e.playerId)}{e.starter && <span class="pos">{L.pos(positionFr(e.position, e.jersey))}</span>}</span></span>}
+                {e.absents.length > 0 && (
+                  <span class="absents">
+                    {e.absents.map((a) => (
+                      <a href={L.playerUrl(a.playerId)} title={libelle(a.playerId, a.matchs, e.jersey)} aria-label={libelle(a.playerId, a.matchs, e.jersey)}><Medaillon playerId={a.playerId} team={team} side={side} size={28} /></a>
+                    ))}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </>
+      ))}
+    </div>
+  ))}
+</section>
+
+<style>
+  .legende { margin: -4px 0 10px; }
+  .equipes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; }
+  .equipes > div { min-width: 0; }
+  .equipes h3 { margin-top: 0; }
+  .lineup { list-style: none; margin: 0; padding: 0; }
+  .lineup li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 5px 0; font-size: .9rem; }
+  .num { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+  .joueur { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .nom { min-width: 0; line-height: 1.25; overflow-wrap: break-word; }
+  .pos { display: block; font-size: .75rem; }
+  /* Quatre par ligne au plus : au-delà, on passe à la ligne sans rogner le nom. */
+  .absents { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 124px; }
+  .absents a { display: block; border-radius: 50%; opacity: .4; transition: opacity .15s; }
+  .absents a:hover, .absents a:focus-visible { opacity: 1; }
+  .bench-title { margin: 10px 0 2px; }
+  @media (max-width: 700px) { .equipes { grid-template-columns: minmax(0, 1fr); } }
+</style>

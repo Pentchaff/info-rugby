@@ -204,7 +204,7 @@ Les contraintes du §3 restent valables : 0 €/mois, pas de comptes, mobile d'a
 
 ### Lots, dans l'ordre
 
-1. **Fil du match et Feuille de match en vue terrain** (après-match).
+1. **Fil du match et Feuille de match par numéro** (après-match).
 2. **Portraits** (ADR 0007).
 3. **Avant-match** et **Mode replay**.
 4. **Diffuseurs sans Clé personnelle** et **Abonnement agenda**.
@@ -236,12 +236,12 @@ Plus tard, s'il faut un petit serveur gratuit (nouvel ADR) : notifications push,
 - **Si ESPN ne fournit pas de chronologie** pour un Match, l'app n'affiche pas de Fil et garde l'affichage actuel (marqueurs).
 - **Maquette de référence** : `maquettes/fil-du-match.html`.
 
-### 11.2 Feuille de match en vue terrain
+### 11.2 Feuille de match
 
-- **Vue terrain** : les 15 titulaires sont placés selon leur numéro (1 à 3 en première ligne, 9-10 à la charnière, 15 à l'arrière), avec Portrait ou Médaillon. Les remplaçants sont en dessous.
-- **Un onglet par équipe**, pour garder une bonne lisibilité sur iPhone.
-- **Pastilles sur chaque Joueur** : essais, carton, minute d'entrée ou de sortie. Toucher un Joueur ouvre sa fiche.
-- **Avant le Match** : la même vue montre la Feuille de match annoncée, dès qu'ESPN la publie.
+- **Liste par numéro** (choix d'Alexis du 28 décembre 2026, à la place de la vue terrain prévue au départ) : les 15 titulaires puis les remplaçants, dans l'ordre des numéros, avec Portrait ou Médaillon. Les deux équipes sont côte à côte, ou l'une sous l'autre sur téléphone. Toucher un Joueur ouvre sa fiche.
+- **Absents qui ont porté le numéro** : à droite de chaque ligne, en transparent, le Portrait seul (ou le Médaillon) des Joueurs qui ne sont pas sur la Feuille de match mais ont joué d'autres Matchs de la saison avec ce numéro, pour la même équipe. Le plus utilisé d'abord. Toucher un Portrait ouvre la fiche.
+- **Avant le Match** : la même liste montre la Feuille de match annoncée, dès qu'ESPN la publie.
+- **Plus tard** : pastilles sur chaque Joueur (essais, carton, minute d'entrée ou de sortie).
 
 ### 11.3 Portraits
 
@@ -257,7 +257,7 @@ Sur la page d'un Match à venir :
 
 - compte à rebours, Diffuseur, et bouton « Ajouter à mon Agenda » (un seul Match) ;
 - **Forme** des deux équipes, en pastilles V/N/D ;
-- Feuille de match annoncée en vue terrain, dès qu'elle est connue ;
+- Feuille de match annoncée (§11.2), dès qu'elle est connue ;
 - **joueurs à suivre** : meilleur marqueur d'essais et meilleur buteur de chaque équipe, d'après les Stats de saison ;
 - **Enjeu au classement** (il existe déjà, voir §8) ;
 - **météo au stade** à l'heure du coup d'envoi (Open-Meteo, gratuit et sans clé), lue par l'appareil dans les 5 jours qui précèdent le Match. Il faut ajouter une table des stades avec leurs coordonnées dans `config/` ;
@@ -324,7 +324,7 @@ Demandé le 21 décembre 2026 : revoir chaque essai, pénalité ou carton du Fil
 
 - [ ] Un Match terminé du Stade Toulousain affiche son Fil du match, cohérent avec le Score final, et ses marqueurs.
 - [ ] Le tableau collé en haut suit le défilement ; les animations sont désactivées avec « Réduire les animations ».
-- [ ] La Feuille de match s'affiche en vue terrain, avec Portrait ou Médaillon pour chaque Joueur.
+- [ ] La Feuille de match s'affiche par numéro, avec Portrait ou Médaillon pour chaque Joueur.
 - [ ] Un Match à venir affiche la Forme, l'Enjeu au classement et le bouton « Ajouter à mon Agenda ».
 - [ ] Avec le Mode replay, aucun score n'apparaît sur l'accueil, le calendrier ni la page du Match tant qu'on ne le demande pas.
 - [ ] Tout est prêt et testé sur iPhone avant le premier Match du Tournoi des Six Nations 2027.

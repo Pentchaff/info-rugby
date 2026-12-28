@@ -1,14 +1,15 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import TeamLogo from '../../components/TeamLogo.astro';
-import { competitionBySlug, fils, matchById, diffusion, players, positionFr, liveAttrs } from '../../lib/data';
+import { competitionBySlug, fils, matchById, diffusion, players, liveAttrs } from '../../lib/data';
 import { matchPaths } from '../../lib/paths';
 import { useI18n } from '../../lib/i18n';
 import StakesTable from '../../components/StakesTable.astro';
 import FilDuMatch from '../../components/FilDuMatch.astro';
+import FeuilleDeMatch from '../../components/FeuilleDeMatch.astro';
 import ReplaySwitch from '../../components/ReplaySwitch.astro';
 import { currentRank, groupFor } from '../../lib/stakes';
-import type { LineupEntry, Match } from '../../lib/types';
+import type { Match } from '../../lib/types';
 
 export function getStaticPaths() {
   return matchPaths();
@@ -22,9 +23,6 @@ const comp = competitionBySlug.get(m.competition);
 const d = diffusion(m);
 const final = m.status === 'final';
 const name = (id: string) => players[id]?.name ?? '?';
-const hasPage = (id: string) => (players[id]?.appearances ?? []).some((a) => matchById.has(a.matchId));
-const split = (l: LineupEntry[]) => ({ starters: l.filter((e) => e.starter), bench: l.filter((e) => !e.starter) });
-const lineups = m.lineups ? { home: split(m.lineups.home), away: split(m.lineups.away) } : null;
 const scorersBy = (teamId: string) => m.scorers.filter((s) => s.teamId === teamId);
 const editUrl = 'https://github.com/Pentchaff/info-rugby/edit/main/config/corrections-diffusion.json';
 const watchUrl = m.resume ? `https://www.youtube.com/watch?v=${m.resume.videoId}` : null;
@@ -133,27 +131,10 @@ const rankText = (r: number, id: string) => (L.ja ? `${rankIn(id)} ${ord(r)}` : 
     </>
   )}
 
-  {lineups && (
+  {m.lineups && (
     <>
       <h2>{t('Feuille de match', 'メンバー表')}</h2>
-      <section class="card pad two">
-        {([[home, lineups.home], [away, lineups.away]] as const).map(([tm, l]) => (
-          <div>
-            <h3>{tm.name}</h3>
-            <ol class="plain lineup">
-              {l.starters.map((e) => (
-                <li><span class="num">{e.jersey ?? ''}</span><a href={L.playerUrl(e.playerId)}>{name(e.playerId)}</a><span class="muted pos">{L.pos(positionFr(e.position, e.jersey))}</span></li>
-              ))}
-            </ol>
-            {l.bench.length > 0 && <p class="muted small bench-title">{t('Remplaçants', 'リザーブ')}</p>}
-            <ol class="plain lineup">
-              {l.bench.map((e) => (
-                <li class:list={[!hasPage(e.playerId) && 'muted']}><span class="num">{e.jersey ?? ''}</span>{hasPage(e.playerId) ? <a href={L.playerUrl(e.playerId)}>{name(e.playerId)}</a> : <span title={t("N'est pas entré en jeu", '出場なし')}>{name(e.playerId)}</span>}</li>
-              ))}
-            </ol>
-          </div>
-        ))}
-      </section>
+      <FeuilleDeMatch match={m} />
     </>
   )}
 
@@ -179,10 +160,6 @@ const rankText = (r: number, id: string) => (L.ja ? `${rankIn(id)} ${ord(r)}` : 
   .two h3 { margin-top: 0; }
   .plain { list-style: none; margin: 0; padding: 0; }
   .plain li { padding: 3px 0; font-size: .9rem; }
-  .lineup li { display: grid; grid-template-columns: 22px 1fr; column-gap: 6px; }
-  .lineup .num { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
-  .lineup .pos { grid-column: 2; font-size: .75rem; }
-  .bench-title { margin: 10px 0 2px; }
   #diff-sources a { color: var(--accent); }
   @media (max-width: 420px) { .two { grid-template-columns: 1fr; } }
 </style>
