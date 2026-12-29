@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-29T15:59:17.154Z",
-  "lastFullAt": "2026-12-29T15:59:17.154Z",
+  "updatedAt": "2026-12-29T22:08:08.385Z",
+  "lastFullAt": "2026-12-29T22:08:08.385Z",
   "season": {
     "start": "2026-08-01T00:00:00.000Z",
     "end": "2027-07-31T23:59:00.000Z",
@@ -52,16 +52,11 @@
     "@CanalplusSport": "UC8ggH3zU61XO0nMskSQwZdA",
     "@LNRofficiel": "UCbFKMZb7vDQ4wl6UIqq4DNw"
   },
-  "errors": [
-    "calendrier nations-championship (17567): HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard",
-    "matchs nations-championship 20261229: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261229",
-    "matchs nations-championship 20261227: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261227",
-    "matchs nations-championship 20261230: HTTP 400 https://site.api.espn.com/apis/site/v2/sports/rugby/17567/scoreboard?dates=20261230"
-  ],
+  "errors": [],
   "lastRun": {
     "mode": "full",
-    "at": "2026-12-29T15:59:17.154Z",
-    "durationSec": 25
+    "at": "2026-12-29T22:08:08.385Z",
+    "durationSec": 18
   },
   "doneDays": {
     "top14": [
@@ -801,7 +796,13 @@
       "20261217",
       "20261218",
       "20261219",
-      "20261220"
+      "20261220",
+      "20261221",
+      "20261222",
+      "20261223",
+      "20261224",
+      "20261225",
+      "20261226"
     ],
     "tests": [
       "20260801",
