@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T16:39:21.194Z",
+  "updatedAt": "2027-01-02T21:15:43.654Z",
   "lastFullAt": "2027-01-02T16:39:21.194Z",
   "season": {
     "start": "2026-08-01T00:00:00.000Z",
@@ -54,9 +54,9 @@
   },
   "errors": [],
   "lastRun": {
-    "mode": "full",
-    "at": "2027-01-02T16:39:21.194Z",
-    "durationSec": 36
+    "mode": "light",
+    "at": "2027-01-02T21:15:43.654Z",
+    "durationSec": 2
   },
   "doneDays": {
     "top14": [
